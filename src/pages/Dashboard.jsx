@@ -35,7 +35,7 @@ function ClaimForm({ onClaimed }) {
     <form onSubmit={submit} className="card stack">
       <label>
         House code
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. 3F9A12BC" autoCapitalize="characters" required />
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. K7M2XP" maxLength={12} autoCapitalize="characters" required />
       </label>
       {error && <p className="error">{error}</p>}
       <button disabled={busy}>{busy ? 'Checking…' : 'Add my house'}</button>

@@ -1,45 +1,59 @@
-# Site Progress - try it yourself (10 minutes)
+# Site Progress: a first demo for you to try
 
-This is an early demo of a progress portal for your clients. It is deliberately simple: we want your
-reaction to decide what gets built next. Everything works on a phone.
+**Please read this first.** This is an early demonstration, not a finished product. We have not yet
+agreed your requirements in detail, so this shows *one possible way* a house-progress portal could
+work. Everything in it is sample data. Nothing here is final: please tell us what to keep, change,
+or remove. Your feedback decides what is built next.
+
+It works best on a phone, and also on a computer.
 
 **App address:** `<APP URL>`
 
-| | Email | Password |
+Two logins, so you can see both sides (the password is the same for both):
+
+| Side | Email | Password |
 |---|---|---|
 | Company / site team (admin) | `<ADMIN EMAIL>` | `<PASSWORD>` |
-| Client (owns House 6) | `<CLIENT EMAIL>` | `<PASSWORD>` |
+| Client (owns "House 6") | `<CLIENT EMAIL>` | `<PASSWORD>` |
 
-## 1. Be the site team (2 minutes)
-1. Sign in as the **admin**. You land on *Daily report*.
-2. Pick **House 6**, set the build stage and move the progress slider.
-3. Tick today's activities and which part of the house you worked on.
-4. Add a few photos (they shrink automatically to save data), write a short note, press **Send report**.
+## 1. Be the site team (about 3 minutes)
+1. Open the address and sign in with the **admin** login. You land on *Daily report*.
+2. Choose **House 6**. Set the build stage and move the **progress** slider.
+3. Tick today's activities and which part of the house the work was on.
+4. Add a few photos (they are shrunk automatically so they upload fast on weak data).
+5. Write a short note and press **Send report**.
 
-## 2. Be the client (3 minutes)
-1. Sign out, then sign in as the **client**.
-2. You see only House 6: a model of the house (tap **View in 3D** and drag to rotate), the build stages
-   with dates, and your update with its photos.
-3. Open **Photos** and tap one to view it full screen. Open **Issues** and report a problem (with a photo).
-4. Open **Messages** and ask a question.
+## 2. Be the client (about 4 minutes)
+1. Press **Sign out**, then sign in with the **client** login.
+2. You see only House 6: a drawing of the house showing how far along it is (tap **View in 3D** and
+   drag to rotate), the build stages with dates, and the updates with photos.
+3. Open **Photos** and tap a picture to view it full screen.
+4. Open **Issues** and report a problem (with a photo). This is the *snag list*.
+5. Open **Messages** and ask a question.
 
-## 3. Be the company again (2 minutes)
-1. Sign in as the admin, tap **Houses, issues & messages**, choose House 6.
-2. In **Issues**, mark the client's problem fixed. In **Messages**, reply.
-3. Back as the client, confirm the fix. Only the client can do that.
+## 3. Be the company again (about 2 minutes)
+1. Sign in as the admin and tap **Houses, issues & messages**. Choose House 6.
+2. In **Issues**, mark the client's problem as fixed. In **Messages**, reply.
+3. Sign back in as the client and confirm the fix. Only the client can confirm it.
 
-## 4. The website feed (1 minute)
-Open `<APP URL>/feed`. No login needed. This is what could appear on your own website:
-updates you choose to publish, with photos.
+## 4. See how a new client would join (optional, 2 minutes)
+A real client creates their own account and links their house with a short code.
+1. Sign out and open `<APP URL>/signup`. Create an account with any email and password.
+2. When asked for the **house code**, enter `<HOUSE 4 CODE>`. You will now see House 4 only.
+   (As admin you can see every house's code on the *Daily report* page after choosing a house.)
+
+## 5. The public website feed
+Open `<APP URL>/feed`. No login is needed. This is how selected updates could appear on your own
+website. You choose per update, with a tick box on the report form, whether it is shown publicly.
 
 ## What we need from you
-Please answer in whatever form is easiest:
-1. Who should see what? Is one client per house right, or also family, a bank or an agent?
-2. Which updates should appear on your public website, and should it be automatic or approved first?
-3. Do clients need to see payment schedules, receipts or invoices?
+Answer in whatever way is easiest. Short answers are fine:
+1. Who should see a house: just the owner, or also family, a bank or an agent?
+2. Which updates should appear on your public website? Automatic, or approved first?
+3. Should clients see payment schedules, receipts or invoices?
 4. Which documents should each client have (agreement, plans, title, warranty)?
-5. Should clients be alerted (SMS, WhatsApp, email) when there is a new update?
-6. How do you handle defects and handover today? Is the snag list and checklist close to it?
-7. Should the 3D model match each client's real house design? Do you have 3D models or plans?
+5. Should clients get alerts (SMS, WhatsApp or email) when there is a new update?
+6. How do you handle defects and handover today? Does the issue list and checklist fit?
+7. Should the 3D model match each client's real house design? Do you have plans or 3D models?
 8. How many houses and site staff should this support, and who would manage the accounts?
-9. Which parts would you remove because they are not useful?
+9. What would you remove because it is not useful?
