@@ -18,7 +18,7 @@ project: anything prefixed `VITE_` is shipped to the browser.
 ## Set up Supabase (once)
 
 1. Create a project. Authentication -> Sign In / Providers -> Email: turn **Confirm email** off for the demo.
-2. In the SQL Editor, run the files in `supabase/migrations/` **in order** (0001 ... 0008), then `supabase/seed.sql`.
+2. In the SQL Editor, run the files in `supabase/migrations/` **in order** (0001 ... 0009), then `supabase/seed.sql`.
    Each migration is run once; `seed.sql` and `0005` are safe to re-run.
 3. Create your admin: Authentication -> Users -> Add user (tick *Auto Confirm User*), then run:
    ```sql
@@ -57,5 +57,5 @@ Import the GitHub repo in Vercel (framework: Vite). Add the two environment vari
 
 - The 3D house is generated in code (three.js, loaded only when "View in 3D" is tapped, ~250 KB gzipped). It can be replaced by Blender `.glb` models later.
 - Messages refresh every 20 seconds; there is no push/SMS notification yet.
-- House codes are 8 hex characters and `claim_house` has no rate limiting: fine for a demo, add throttling before production.
+- House codes are 6 characters (about 1 billion combinations) and `claim_house` has no rate limiting: fine for a demo, add throttling before production.
 - `demo-photos/` is gitignored on purpose: it holds real client-site photos.

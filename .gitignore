@@ -25,3 +25,6 @@ dist-ssr
 
 # Real client site photos: never commit (public repo)
 demo-photos/
+
+# Owner demo guide with real logins: never commit (public repo)
+DEMO-GUIDE.local.md

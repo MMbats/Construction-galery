@@ -12,6 +12,9 @@ const COMMON_ACTIVITIES = [
   'Electrical works', 'Plumbing works', 'Plastering', 'Painting',
 ]
 
+// Show the house name; only add the number if the name doesn't already contain it
+const houseLabel = (h) => (h.name.includes(String(h.unit_number)) ? h.name : `House ${h.unit_number} – ${h.name}`)
+
 const today = () => new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 
 export default function Report() {
@@ -176,7 +179,7 @@ export default function Report() {
           <select value={houseId} onChange={(e) => pickHouse(e.target.value)} required>
             <option value="">Choose a house…</option>
             {houses.map((h) => (
-              <option key={h.id} value={h.id}>House {h.unit_number} – {h.name}</option>
+              <option key={h.id} value={h.id}>{houseLabel(h)}</option>
             ))}
           </select>
         </label>
