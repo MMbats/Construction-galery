@@ -1,16 +1,61 @@
-# React + Vite
+# Site Progress
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Construction progress app: the site team posts daily reports with photos; each client sees only
+their own house (stage, progress, photo timeline, snag list, handover, messages); a public feed
+shows chosen updates on the company website. React + Vite (JavaScript) on Supabase.
 
-Currently, two official plugins are available:
+## Run it locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+cp .env.example .env.local     # then fill in your Supabase URL and publishable (anon) key
+npm run dev                    # http://localhost:5173
+```
 
-## React Compiler
+Only the **publishable/anon** key belongs in `.env.local`. Never put the secret/service key in this
+project: anything prefixed `VITE_` is shipped to the browser.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Set up Supabase (once)
 
-## Expanding the Oxlint configuration
+1. Create a project. Authentication -> Sign In / Providers -> Email: turn **Confirm email** off for the demo.
+2. In the SQL Editor, run the files in `supabase/migrations/` **in order** (0001 ... 0008), then `supabase/seed.sql`.
+   Each migration is run once; `seed.sql` and `0005` are safe to re-run.
+3. Create your admin: Authentication -> Users -> Add user (tick *Auto Confirm User*), then run:
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'YOU@EXAMPLE.COM');
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Roles
+
+| Role | How you get it | Can do |
+|---|---|---|
+| `client` | Signs up at `/signup`, then enters a **house code** | See only their own house(s); raise snags; confirm fixes; accept handover items; message |
+| `site_team` | Admin sets `profiles.role` in the Table Editor | Post reports, set stage/progress, work snags, reply to messages |
+| `admin` | SQL above | Everything, plus prepares the handover checklist; sees each house's client code on the report form |
+
+All access rules are enforced by Postgres row-level security, not by the UI.
+
+## Pages
+
+- `/login`, `/signup`
+- `/report` - mobile report form (site team and admin): house, stage, progress %, activities, areas, note, photos (compressed in the browser to 1280px JPEG), "show on website" flag
+- `/dashboard` - client page (and, for staff, all houses): hero with 3D model, stages, Updates / Photos / Issues / Messages
+- `/feed` - **public**, no login. Embed it: `<iframe src="https://YOUR-APP/feed?embed=1&limit=6" style="width:100%;border:0;height:900px"></iframe>`
+  Raw JSON for other stacks: `POST <supabase-url>/rest/v1/rpc/public_feed` with the publishable key in the `apikey` header and body `{"max_rows": 10}`.
+  (Photo paths in that JSON still need signing: use the iframe, or add an Edge Function.)
+
+Only reports flagged "show on website" appear in the feed, and only house name, date, stage, activities,
+areas, note and photos. Client names and messages are never exposed.
+
+## Deploy (Vercel)
+
+Import the GitHub repo in Vercel (framework: Vite). Add the two environment variables from `.env.local`
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). `vercel.json` makes page refreshes work for `/login` etc.
+
+## Notes and known limits
+
+- The 3D house is generated in code (three.js, loaded only when "View in 3D" is tapped, ~250 KB gzipped). It can be replaced by Blender `.glb` models later.
+- Messages refresh every 20 seconds; there is no push/SMS notification yet.
+- House codes are 8 hex characters and `claim_house` has no rate limiting: fine for a demo, add throttling before production.
+- `demo-photos/` is gitignored on purpose: it holds real client-site photos.
