@@ -10,7 +10,7 @@ const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 
 
 export default function HouseHero({ house, lastUpdate, updates }) {
   const [show3d, setShow3d] = useState(false)
-  const flat = <HouseIllustration type={house.house_type} stage={house.current_stage} />
+  const flat = <HouseIllustration type={house.house_type} stage={house.current_stage} percent={house.progress_percent} />
   const n = stageIndex(house.current_stage) + 1
 
   return (
