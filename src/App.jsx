@@ -3,6 +3,7 @@ import { useAuth } from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
 import { homeFor } from './auth/roles'
 import Login from './pages/Login'
+import Signup from './pages/Signup'
 import Report from './pages/Report'
 import Dashboard from './pages/Dashboard'
 import Feed from './pages/Feed'
@@ -18,6 +19,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
       <Route path="/feed" element={<Feed />} />
       <Route path="/report" element={<ProtectedRoute roles={['admin', 'site_team']}><Report /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute roles={['client', 'admin']}><Dashboard /></ProtectedRoute>} />

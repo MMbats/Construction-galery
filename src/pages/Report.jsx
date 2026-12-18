@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/compressImage'
+import { STAGES } from '../lib/stages'
 
 const COMMON_ACTIVITIES = [
   'Site clearing', 'Excavation', 'Foundation walling', 'Formwork',
@@ -12,9 +13,11 @@ const COMMON_ACTIVITIES = [
 const today = () => new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 
 export default function Report() {
-  const { profile, signOut } = useAuth()
+  const { profile, role, signOut } = useAuth()
   const [houses, setHouses] = useState([])
   const [houseId, setHouseId] = useState('')
+  const [stage, setStage] = useState('')
+  const [percent, setPercent] = useState(0)
   const [date, setDate] = useState(today())
   const [activities, setActivities] = useState([])
   const [custom, setCustom] = useState('')
@@ -28,13 +31,22 @@ export default function Report() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name')
+      .select('id, unit_number, name, current_stage, progress_percent, claim_code')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) setError(error.message)
         else setHouses(data)
       })
   }, [])
+
+  function pickHouse(id) {
+    setHouseId(id)
+    const h = houses.find((x) => x.id === id)
+    if (h) {
+      setStage(h.current_stage)
+      setPercent(h.progress_percent)
+    }
+  }
 
   const toggle = (a) =>
     setActivities((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]))
@@ -84,6 +96,16 @@ export default function Report() {
 
     setBusy(true)
     try {
+      // Update stage/progress first: it is safe to repeat if the rest fails and the user retries.
+      const house = houses.find((h) => h.id === houseId)
+      if (stage !== house.current_stage || percent !== house.progress_percent) {
+        const { error: hErr } = await supabase
+          .from('houses')
+          .update({ current_stage: stage, progress_percent: percent })
+          .eq('id', houseId)
+        if (hErr) throw hErr
+        setHouses((cur) => cur.map((h) => (h.id === houseId ? { ...h, current_stage: stage, progress_percent: percent } : h)))
+      }
       const reportId = crypto.randomUUID()
       const paths = []
       // Upload photos first: if one fails, no half-empty report is created.
@@ -141,13 +163,31 @@ export default function Report() {
       <form onSubmit={onSubmit} className="stack">
         <label>
           House
-          <select value={houseId} onChange={(e) => setHouseId(e.target.value)} required>
+          <select value={houseId} onChange={(e) => pickHouse(e.target.value)} required>
             <option value="">Choose a house…</option>
             {houses.map((h) => (
               <option key={h.id} value={h.id}>House {h.unit_number} – {h.name}</option>
             ))}
           </select>
         </label>
+
+        {houseId && (
+          <>
+            <label>
+              Current build stage
+              <select value={stage} onChange={(e) => setStage(e.target.value)}>
+                {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+              </select>
+            </label>
+            <label>
+              Overall progress: {percent}%
+              <input type="range" min="0" max="100" step="5" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
+            </label>
+            {role === 'admin' && (
+              <p className="muted">Client code for this house: <strong>{houses.find((h) => h.id === houseId)?.claim_code}</strong></p>
+            )}
+          </>
+        )}
 
         <label>
           Date
