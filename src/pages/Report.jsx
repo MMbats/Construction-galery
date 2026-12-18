@@ -3,14 +3,13 @@ import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/compressImage'
 import { STAGES } from '../lib/stages'
+import { AREAS } from '../lib/areas'
 
 const COMMON_ACTIVITIES = [
   'Site clearing', 'Excavation', 'Foundation walling', 'Formwork',
   'Beams casting', 'Slab casting', 'Masonry walls', 'Roofing',
   'Electrical works', 'Plumbing works', 'Plastering', 'Painting',
 ]
-
-const AREAS = ['Foundation', 'Ground floor', 'First floor', 'Second floor', 'Roof', 'Perimeter wall', 'External works', 'Whole house']
 
 const today = () => new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 
