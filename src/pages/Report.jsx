@@ -1,13 +1,206 @@
+import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
+import { supabase } from '../lib/supabase'
+import { compressImage } from '../lib/compressImage'
 
-// Placeholder: step 3 builds the real mobile report form here.
+const COMMON_ACTIVITIES = [
+  'Site clearing', 'Excavation', 'Foundation walling', 'Formwork',
+  'Beams casting', 'Slab casting', 'Masonry walls', 'Roofing',
+  'Electrical works', 'Plumbing works', 'Plastering', 'Painting',
+]
+
+const today = () => new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
+
 export default function Report() {
   const { profile, signOut } = useAuth()
+  const [houses, setHouses] = useState([])
+  const [houseId, setHouseId] = useState('')
+  const [date, setDate] = useState(today())
+  const [activities, setActivities] = useState([])
+  const [custom, setCustom] = useState('')
+  const [note, setNote] = useState('')
+  const [photos, setPhotos] = useState([]) // { blob, url }
+  const [status, setStatus] = useState('') // progress text while sending
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    supabase
+      .from('houses')
+      .select('id, unit_number, name')
+      .order('unit_number')
+      .then(({ data, error }) => {
+        if (error) setError(error.message)
+        else setHouses(data)
+      })
+  }, [])
+
+  const toggle = (a) =>
+    setActivities((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]))
+
+  function addCustom() {
+    const a = custom.trim()
+    if (a && !activities.includes(a)) setActivities((cur) => [...cur, a])
+    setCustom('')
+  }
+
+  async function onPickPhotos(e) {
+    const files = [...e.target.files]
+    e.target.value = '' // allow picking the same photo again
+    setStatus('Preparing photos…')
+    try {
+      const added = []
+      for (const f of files) {
+        const blob = await compressImage(f)
+        added.push({ blob, url: URL.createObjectURL(blob) })
+      }
+      setPhotos((cur) => [...cur, ...added])
+    } catch (err) {
+      setError(err.message)
+    }
+    setStatus('')
+  }
+
+  function removePhoto(i) {
+    URL.revokeObjectURL(photos[i].url)
+    setPhotos((cur) => cur.filter((_, j) => j !== i))
+  }
+
+  function reset() {
+    photos.forEach((p) => URL.revokeObjectURL(p.url))
+    setActivities([])
+    setNote('')
+    setPhotos([])
+    setDone(false)
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault()
+    setError('')
+    if (!houseId) return setError('Choose a house.')
+    if (activities.length === 0 && !note.trim() && photos.length === 0)
+      return setError('Add at least one activity, a note or a photo.')
+
+    setBusy(true)
+    try {
+      const reportId = crypto.randomUUID()
+      const paths = []
+      // Upload photos first: if one fails, no half-empty report is created.
+      for (let i = 0; i < photos.length; i++) {
+        setStatus(`Uploading photo ${i + 1} of ${photos.length}…`)
+        const path = `${houseId}/${reportId}/${crypto.randomUUID()}.jpg`
+        const { error } = await supabase.storage
+          .from('report-photos')
+          .upload(path, photos[i].blob, { contentType: 'image/jpeg' })
+        if (error) throw error
+        paths.push(path)
+      }
+      setStatus('Saving report…')
+      const { error: repErr } = await supabase.from('daily_reports').insert({
+        id: reportId,
+        house_id: houseId,
+        report_date: date,
+        activities,
+        note: note.trim() || null,
+      })
+      if (repErr) throw repErr
+      if (paths.length) {
+        const { error: phErr } = await supabase
+          .from('report_photos')
+          .insert(paths.map((storage_path) => ({ report_id: reportId, storage_path })))
+        if (phErr) throw phErr
+      }
+      setDone(true)
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Check your connection and try again.')
+    }
+    setStatus('')
+    setBusy(false)
+  }
+
+  if (done)
+    return (
+      <main className="page">
+        <h1>Report sent ✓</h1>
+        <div className="stack">
+          <button onClick={reset}>Send another report</button>
+          <button className="secondary" onClick={signOut}>Sign out</button>
+        </div>
+      </main>
+    )
+
   return (
     <main className="page">
-      <h1>New daily report</h1>
-      <p className="muted">Signed in as {profile.full_name} ({profile.role}). Form coming next.</p>
-      <button className="secondary" onClick={signOut}>Sign out</button>
+      <header className="bar">
+        <h1>Daily report</h1>
+        <button className="secondary small" onClick={signOut}>Sign out</button>
+      </header>
+      <p className="muted">Signed in as {profile.full_name}</p>
+
+      <form onSubmit={onSubmit} className="stack">
+        <label>
+          House
+          <select value={houseId} onChange={(e) => setHouseId(e.target.value)} required>
+            <option value="">Choose a house…</option>
+            {houses.map((h) => (
+              <option key={h.id} value={h.id}>House {h.unit_number} – {h.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Date
+          <input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
+        </label>
+
+        <fieldset>
+          <legend>Activities done</legend>
+          <div className="chips">
+            {[...new Set([...COMMON_ACTIVITIES, ...activities])].map((a) => (
+              <label key={a} className={'chip' + (activities.includes(a) ? ' on' : '')}>
+                <input type="checkbox" checked={activities.includes(a)} onChange={() => toggle(a)} />
+                {a}
+              </label>
+            ))}
+          </div>
+          <div className="row">
+            <input
+              value={custom}
+              placeholder="Other activity…"
+              onChange={(e) => setCustom(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustom())}
+            />
+            <button type="button" className="secondary" onClick={addCustom}>Add</button>
+          </div>
+        </fieldset>
+
+        <label>
+          Note
+          <textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything the client should know…" />
+        </label>
+
+        <div className="stack">
+          <label className="photo-btn">
+            📷 Add photos
+            <input type="file" accept="image/*" multiple hidden onChange={onPickPhotos} />
+          </label>
+          {photos.length > 0 && (
+            <div className="thumbs">
+              {photos.map((p, i) => (
+                <div key={p.url} className="thumb">
+                  <img src={p.url} alt={`Photo ${i + 1}`} />
+                  <button type="button" aria-label="Remove photo" onClick={() => removePhoto(i)}>×</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {error && <p className="error">{error}</p>}
+        {status && <p className="muted">{status}</p>}
+        <button disabled={busy}>{busy ? 'Sending…' : 'Send report'}</button>
+      </form>
     </main>
   )
 }
