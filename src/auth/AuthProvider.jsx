@@ -38,6 +38,8 @@ export function AuthProvider({ children }) {
     // loading until we know the session, and (if signed in) the profile
     loading: session === undefined || (!!session && !currentProfile),
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
+    signUp: (email, password, fullName) =>
+      supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } }),
     signOut: () => supabase.auth.signOut(),
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

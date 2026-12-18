@@ -54,3 +54,23 @@ legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; padding: 0;
   position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0;
   border-radius: 50%; background: rgba(0, 0, 0, 0.65); line-height: 1;
 }
+
+h2 { font-size: 1.15rem; margin: 1.2rem 0 0.5rem; }
+h3 { font-size: 1rem; margin: 0 0 0.5rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin: 0.75rem 0; }
+.card h2 { margin: 0; }
+.pct { font-size: 1.6rem; color: var(--accent); }
+.progress { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 0.5rem 0 1rem; }
+.progress div { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.4s; }
+.stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.stages li { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); font-size: 0.95rem; }
+.stages .dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); font-size: 0.8rem; font-weight: 700; }
+.stages .done { color: var(--text); }
+.stages .done .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stages .now { color: var(--text); font-weight: 700; }
+.stages .now .dot { border-color: var(--accent); color: var(--accent); }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0 0 0.6rem; }
+.tags li { background: #f3e8e0; color: #7c2d12; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.4rem; margin-top: 0.5rem; }
+.gallery img, .gallery .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; background: var(--border); }
+input[type='range'] { padding: 0; }
