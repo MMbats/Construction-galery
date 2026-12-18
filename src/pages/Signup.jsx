@@ -4,15 +4,30 @@ import { useAuth } from '../auth/AuthProvider'
 import { homeFor } from '../auth/roles'
 
 export default function Signup() {
-  const { session, role, signUp } = useAuth()
+  const { session, role, signUp, signOut } = useAuth()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [created, setCreated] = useState(false)
 
-  if (session && role) return <Navigate to={homeFor(role)} replace />
+  // Just created an account: go straight to the dashboard.
+  if (created && session && role) return <Navigate to={homeFor(role)} replace />
+
+  // Already signed in (e.g. the admin testing): explain instead of silently bouncing away.
+  if (session && role)
+    return (
+      <main className="page narrow">
+        <h1>You are already signed in</h1>
+        <p className="muted">Sign out first to create a different account.</p>
+        <div className="stack">
+          <button onClick={signOut}>Sign out</button>
+          <Link to={homeFor(role)}>Back to the app</Link>
+        </div>
+      </main>
+    )
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -20,7 +35,8 @@ export default function Signup() {
     setError('')
     const { data, error } = await signUp(email, password, fullName.trim())
     if (error) setError(error.message)
-    else if (!data.session) setNotice('Check your email to confirm your account, then sign in.')
+    else if (data.session) setCreated(true)
+    else setNotice('Check your email to confirm your account, then sign in.')
     setBusy(false)
   }
 
