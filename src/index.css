@@ -111,3 +111,35 @@ label.check input { width: 20px; height: 20px; }
 .msg small { display: block; }
 .ref { font-size: 0.8rem; color: #1e4a6b; margin: 0; }
 button.link { background: none; color: var(--accent); padding: 0; text-decoration: underline; font-weight: 500; }
+
+/* Client page */
+.hero .bar { margin-bottom: 0.5rem; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; text-align: center; }
+.stats strong { display: block; font-size: 1.1rem; }
+.stats small { color: var(--muted); font-size: 0.75rem; }
+.tabs { display: flex; gap: 0.4rem; margin: 1rem 0 0.5rem; overflow-x: auto; position: sticky; top: 0; background: var(--bg); padding: 0.4rem 0; z-index: 5; }
+.tabs button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 0.5rem 1rem; white-space: nowrap; }
+.tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.thumbbtn { padding: 0; background: none; border-radius: 8px; position: relative; overflow: hidden; display: block; }
+.gallery.big { grid-template-columns: repeat(3, 1fr); }
+.more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,0.5); color: #fff; font-weight: 700; font-size: 1.2rem; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.92); display: grid; place-items: center; }
+.lightbox img { max-width: 100%; max-height: 82vh; object-fit: contain; }
+.lb-bar { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem; color: #fff; }
+.lb-bar span { flex: 1; font-size: 0.9rem; }
+.lb-bar button { background: rgba(255,255,255,0.15); width: 44px; height: 44px; padding: 0; font-size: 1.3rem; }
+
+/* Public feed */
+.feed { max-width: 960px; margin: 0 auto; padding: 1rem; }
+.feed-head { text-align: center; padding: 1.5rem 0 1rem; }
+.feed-head h1 { margin: 0; font-size: 2rem; }
+.feed-head p { color: var(--muted); margin: 0.3rem 0 0; }
+.feed-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.fcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.fphotos { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; aspect-ratio: 16 / 10; }
+.fphotos .thumbbtn { border-radius: 0; height: 100%; }
+.fphotos .thumbbtn img { width: 100%; height: 100%; object-fit: cover; }
+.fphotos .main { grid-row: span 2; }
+.fphotos:has(> :only-child) { grid-template-columns: 1fr; }
+.fbody { padding: 1rem; }
+.fbody p { margin: 0.4rem 0; }

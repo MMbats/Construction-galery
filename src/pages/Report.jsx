@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/compressImage'
@@ -167,7 +168,7 @@ export default function Report() {
         <h1>Daily report</h1>
         <button className="secondary small" onClick={signOut}>Sign out</button>
       </header>
-      <p className="muted">Signed in as {profile.full_name}</p>
+      <p className="muted">Signed in as {profile.full_name} · <Link to="/dashboard">Houses, issues &amp; messages</Link></p>
 
       <form onSubmit={onSubmit} className="stack">
         <label>

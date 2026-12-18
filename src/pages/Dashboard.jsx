@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
+import { signedUrlMap } from '../lib/photos'
 import { STAGES, stageIndex } from '../lib/stages'
-import HouseIllustration from '../components/HouseIllustration'
+import HouseHero from '../components/HouseHero'
+import Lightbox from '../components/Lightbox'
+import UpdatesTab from '../components/UpdatesTab'
+import PhotosTab from '../components/PhotosTab'
+import SnagsTab from '../components/SnagsTab'
+import MessagesTab from '../components/MessagesTab'
 
 const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const fmtDate = (d) =>
-  new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
 function ClaimForm({ onClaimed }) {
   const [code, setCode] = useState('')
@@ -39,10 +44,25 @@ function ClaimForm({ onClaimed }) {
 }
 
 function HouseView({ house }) {
+  const { session, role } = useAuth()
+  const me = session.user.id
+  const [tab, setTab] = useState('updates')
   const [reports, setReports] = useState(null)
   const [urls, setUrls] = useState({})
   const [stageDates, setStageDates] = useState({})
+  const [unread, setUnread] = useState(0)
+  const [about, setAbout] = useState(null)
+  const [box, setBox] = useState(null) // lightbox: { photos, index }
   const [error, setError] = useState('')
+
+  const refreshUnread = useCallback(async () => {
+    const { data: rd } = await supabase
+      .from('message_reads').select('last_read_at').eq('house_id', house.id).eq('user_id', me).maybeSingle()
+    let q = supabase.from('messages').select('id', { count: 'exact', head: true }).eq('house_id', house.id).neq('author', me)
+    if (rd) q = q.gt('created_at', rd.last_read_at)
+    const { count } = await q
+    setUnread(count ?? 0)
+  }, [house.id, me])
 
   useEffect(() => {
     let cancelled = false
@@ -64,35 +84,34 @@ function HouseView({ house }) {
         .eq('house_id', house.id)
         .order('report_date', { ascending: false })
         .order('created_at', { ascending: false })
-        .limit(30)
+        .limit(40)
       if (cancelled) return
       if (error) return setError(error.message)
       setReports(data)
-      const paths = data.flatMap((r) => r.report_photos.map((p) => p.storage_path))
-      if (paths.length) {
-        const { data: signed } = await supabase.storage.from('report-photos').createSignedUrls(paths, 3600)
-        if (!cancelled && signed) setUrls(Object.fromEntries(signed.map((s) => [s.path, s.signedUrl])))
-      }
+      const map = await signedUrlMap(data.flatMap((r) => r.report_photos.map((p) => p.storage_path)))
+      if (!cancelled) setUrls(map)
     }
     load()
+    refreshUnread()
     return () => {
       cancelled = true
     }
-  }, [house.id])
+  }, [house.id, refreshUnread])
 
   const current = stageIndex(house.current_stage)
+  const tabs = [
+    ['updates', 'Updates'],
+    ['photos', 'Photos'],
+    ['issues', 'Issues'],
+    ['messages', 'Messages' + (unread ? ` (${unread})` : '')],
+  ]
 
   return (
     <>
+      <HouseHero house={house} lastUpdate={reports?.[0]?.report_date} updates={reports?.length} />
+
       <section className="card">
-        <HouseIllustration type={house.house_type} stage={house.current_stage} />
-        <div className="bar">
-          <h2>{house.name}</h2>
-          <strong className="pct">{house.progress_percent}%</strong>
-        </div>
-        <div className="progress" role="progressbar" aria-valuenow={house.progress_percent} aria-valuemin="0" aria-valuemax="100">
-          <div style={{ width: house.progress_percent + '%' }} />
-        </div>
+        <h3>Build stages</h3>
         <ol className="stages">
           {STAGES.map((s, i) => (
             <li key={s.key} className={i < current ? 'done' : i === current ? 'now' : ''}>
@@ -104,39 +123,23 @@ function HouseView({ house }) {
         </ol>
       </section>
 
-      <h2>Progress updates</h2>
+      <nav className="tabs">
+        {tabs.map(([k, label]) => (
+          <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </nav>
+
       {error && <p className="error">{error}</p>}
-      {reports === null && !error && <p className="muted">Loading…</p>}
-      {reports?.length === 0 && <p className="muted">No updates yet. Check back soon.</p>}
-      {reports?.map((r) => (
-        <article key={r.id} className="card">
-          <h3>{fmtDate(r.report_date)}</h3>
-          {r.areas?.length > 0 && (
-            <ul className="tags areas">
-              {r.areas.map((a) => <li key={a}>📍 {a}</li>)}
-            </ul>
-          )}
-          {r.activities.length > 0 && (
-            <ul className="tags">
-              {r.activities.map((a) => <li key={a}>{a}</li>)}
-            </ul>
-          )}
-          {r.note && <p>{r.note}</p>}
-          {r.report_photos.length > 0 && (
-            <div className="gallery">
-              {r.report_photos.map((p) =>
-                urls[p.storage_path] ? (
-                  <a key={p.id} href={urls[p.storage_path]} target="_blank" rel="noreferrer">
-                    <img src={urls[p.storage_path]} loading="lazy" alt={`Site photo, ${fmtDate(r.report_date)}`} />
-                  </a>
-                ) : (
-                  <div key={p.id} className="ph" />
-                ),
-              )}
-            </div>
-          )}
-        </article>
-      ))}
+      {tab === 'updates' && (
+        <UpdatesTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} onAsk={(r) => { setAbout(r); setTab('messages') }} />
+      )}
+      {tab === 'photos' && <PhotosTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} />}
+      {tab === 'issues' && <SnagsTab house={house} role={role} />}
+      {tab === 'messages' && (
+        <MessagesTab house={house} reports={reports} about={about} onClearAbout={() => setAbout(null)} onRead={refreshUnread} />
+      )}
+
+      {box && <Lightbox photos={box.photos} index={box.index} onIndex={(i) => setBox({ ...box, index: i })} onClose={() => setBox(null)} />}
     </>
   )
 }
@@ -169,7 +172,10 @@ export default function Dashboard() {
         <h1>{role === 'client' ? 'Your house' : 'All houses'}</h1>
         <button className="secondary small" onClick={signOut}>Sign out</button>
       </header>
-      <p className="muted">Hello, {profile.full_name}</p>
+      <p className="muted">
+        Hello, {profile.full_name}
+        {role !== 'client' && <> · <Link to="/report">New daily report</Link></>}
+      </p>
       {error && <p className="error">{error}</p>}
       {houses === null && !error && <p className="muted">Loading…</p>}
 
