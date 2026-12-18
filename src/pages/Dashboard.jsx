@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { STAGES, stageIndex } from '../lib/stages'
+import HouseIllustration from '../components/HouseIllustration'
 
+const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const fmtDate = (d) =>
   new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -39,14 +41,26 @@ function ClaimForm({ onClaimed }) {
 function HouseView({ house }) {
   const [reports, setReports] = useState(null)
   const [urls, setUrls] = useState({})
+  const [stageDates, setStageDates] = useState({})
   const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
     async function load() {
+      supabase
+        .from('daily_reports')
+        .select('stage, report_date')
+        .eq('house_id', house.id)
+        .not('stage', 'is', null)
+        .then(({ data }) => {
+          if (cancelled || !data) return
+          const first = {}
+          for (const r of data) if (!first[r.stage] || r.report_date < first[r.stage]) first[r.stage] = r.report_date
+          setStageDates(first)
+        })
       const { data, error } = await supabase
         .from('daily_reports')
-        .select('id, report_date, activities, note, report_photos(id, storage_path)')
+        .select('id, report_date, activities, areas, note, report_photos(id, storage_path)')
         .eq('house_id', house.id)
         .order('report_date', { ascending: false })
         .order('created_at', { ascending: false })
@@ -71,6 +85,7 @@ function HouseView({ house }) {
   return (
     <>
       <section className="card">
+        <HouseIllustration type={house.house_type} stage={house.current_stage} />
         <div className="bar">
           <h2>{house.name}</h2>
           <strong className="pct">{house.progress_percent}%</strong>
@@ -83,6 +98,7 @@ function HouseView({ house }) {
             <li key={s.key} className={i < current ? 'done' : i === current ? 'now' : ''}>
               <span className="dot">{i < current ? '✓' : i + 1}</span>
               {s.label}
+              {stageDates[s.key] && <small>since {fmtShort(stageDates[s.key])}</small>}
             </li>
           ))}
         </ol>
@@ -95,6 +111,11 @@ function HouseView({ house }) {
       {reports?.map((r) => (
         <article key={r.id} className="card">
           <h3>{fmtDate(r.report_date)}</h3>
+          {r.areas?.length > 0 && (
+            <ul className="tags areas">
+              {r.areas.map((a) => <li key={a}>📍 {a}</li>)}
+            </ul>
+          )}
           {r.activities.length > 0 && (
             <ul className="tags">
               {r.activities.map((a) => <li key={a}>{a}</li>)}
@@ -131,7 +152,7 @@ export default function Dashboard() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, current_stage, progress_percent')
+      .select('id, unit_number, name, house_type, current_stage, progress_percent')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) return setError(error.message)
