@@ -89,3 +89,8 @@ input[type='range'] { padding: 0; }
 .house .ly.now * { stroke: var(--accent); stroke-width: 2.5; }
 .house .ly.todo { opacity: 0.55; }
 .house .ly.todo * { fill: none; stroke: #8b8780; stroke-dasharray: 4 3; stroke-width: 1; }
+
+.stages small { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.tags.areas li { background: #e4eef5; color: #1e4a6b; }
+label.check { display: flex; align-items: center; gap: 0.6rem; font-weight: 500; }
+label.check input { width: 20px; height: 20px; }

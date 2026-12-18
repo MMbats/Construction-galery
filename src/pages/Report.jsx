@@ -10,6 +10,8 @@ const COMMON_ACTIVITIES = [
   'Electrical works', 'Plumbing works', 'Plastering', 'Painting',
 ]
 
+const AREAS = ['Foundation', 'Ground floor', 'First floor', 'Second floor', 'Roof', 'Perimeter wall', 'External works', 'Whole house']
+
 const today = () => new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 
 export default function Report() {
@@ -22,6 +24,8 @@ export default function Report() {
   const [activities, setActivities] = useState([])
   const [custom, setCustom] = useState('')
   const [note, setNote] = useState('')
+  const [areas, setAreas] = useState([])
+  const [isPublic, setIsPublic] = useState(true)
   const [photos, setPhotos] = useState([]) // { blob, url }
   const [status, setStatus] = useState('') // progress text while sending
   const [error, setError] = useState('')
@@ -47,6 +51,8 @@ export default function Report() {
       setPercent(h.progress_percent)
     }
   }
+
+  const toggleArea = (a) => setAreas((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]))
 
   const toggle = (a) =>
     setActivities((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]))
@@ -83,6 +89,7 @@ export default function Report() {
     photos.forEach((p) => URL.revokeObjectURL(p.url))
     setActivities([])
     setNote('')
+    setAreas([])
     setPhotos([])
     setDone(false)
   }
@@ -125,6 +132,9 @@ export default function Report() {
         report_date: date,
         activities,
         note: note.trim() || null,
+        stage,
+        areas,
+        is_public: isPublic,
       })
       if (repErr) throw repErr
       if (paths.length) {
@@ -215,6 +225,18 @@ export default function Report() {
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Which part of the house?</legend>
+          <div className="chips">
+            {AREAS.map((a) => (
+              <label key={a} className={'chip' + (areas.includes(a) ? ' on' : '')}>
+                <input type="checkbox" checked={areas.includes(a)} onChange={() => toggleArea(a)} />
+                {a}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <label>
           Note
           <textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything the client should know…" />
@@ -236,6 +258,11 @@ export default function Report() {
             </div>
           )}
         </div>
+
+        <label className="check">
+          <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+          Also show this update on the company website
+        </label>
 
         {error && <p className="error">{error}</p>}
         {status && <p className="muted">{status}</p>}
