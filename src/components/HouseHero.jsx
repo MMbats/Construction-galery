@@ -24,7 +24,7 @@ export default function HouseHero({ house, lastUpdate, updates }) {
       {show3d ? (
         <ErrorBoundary fallback={flat}>
           <Suspense fallback={<p className="center muted">Loading 3D…</p>}>
-            <House3D type={house.house_type} stage={house.current_stage} />
+            <House3D type={house.house_type} stage={house.current_stage} percent={house.progress_percent} />
           </Suspense>
         </ErrorBoundary>
       ) : (
