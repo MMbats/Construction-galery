@@ -22,7 +22,7 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/feed" element={<Feed />} />
       <Route path="/report" element={<ProtectedRoute roles={['admin', 'site_team']}><Report /></ProtectedRoute>} />
-      <Route path="/dashboard" element={<ProtectedRoute roles={['client', 'admin']}><Dashboard /></ProtectedRoute>} />
+      <Route path="/dashboard" element={<ProtectedRoute roles={['client', 'admin', 'site_team']}><Dashboard /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
