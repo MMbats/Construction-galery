@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import Brand from '../components/Brand'
 import { useAuth } from '../auth/AuthProvider'
 import { homeFor } from '../auth/roles'
 
@@ -22,7 +23,9 @@ export default function Login() {
   }
 
   return (
-    <main className="page narrow">
+    <main className="auth">
+      <div className="authcard">
+        <Brand />
       <h1>Site Progress</h1>
       <form onSubmit={onSubmit} className="stack">
         <label>
@@ -37,6 +40,7 @@ export default function Login() {
         <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p className="muted">House owner? <Link to="/signup">Create an account</Link></p>
+      </div>
     </main>
   )
 }

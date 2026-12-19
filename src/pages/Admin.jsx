@@ -4,13 +4,70 @@ import { useAuth } from '../auth/AuthProvider'
 import { displayName } from '../auth/roles'
 import { supabase } from '../lib/supabase'
 import { STAGES, stageIndex } from '../lib/stages'
-import StaffNav from '../components/StaffNav'
+import Layout from '../components/Layout'
+import ProgressRing from '../components/ProgressRing'
+import StageBar from '../components/StageBar'
 
 const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+const TYPE_LABEL = { bungalow: 'Bungalow', maisonette: 'Maisonette', mansion: 'Mansion', flat: 'Apartment block' }
+
+// Presentational part (also used by the dev preview with sample data).
+export function OverviewView({ houses, role, copied, onCopy }) {
+  const avg = houses.length ? Math.round(houses.reduce((s, h) => s + h.progress_percent, 0) / houses.length) : 0
+  const issues = houses.reduce((s, h) => s + h.needsWork, 0)
+  const msgs = houses.reduce((s, h) => s + h.unread, 0)
+  return (
+    <>
+      <section className="kpis">
+        <div className="kpi"><strong>{houses.length}</strong><span>Houses</span></div>
+        <div className="kpi"><strong>{avg}%</strong><span>Average progress</span></div>
+        <div className={'kpi' + (issues ? ' warn' : '')}><strong>{issues}</strong><span>Issues to fix</span></div>
+        <div className={'kpi' + (msgs ? ' warn' : '')}><strong>{msgs}</strong><span>New messages</span></div>
+      </section>
+
+      <div className="hcards">
+        {houses.map((h) => (
+          <article key={h.id} className="card hcard">
+            <div className="hcard-top">
+              <ProgressRing value={h.progress_percent} />
+              <div className="hcard-title">
+                <h2>{h.name}</h2>
+                <span className="chip-type">{TYPE_LABEL[h.house_type] ?? h.house_type}</span>
+                <p className="muted">
+                  {STAGES[stageIndex(h.current_stage)]?.label} · {h.stage_progress}% of this stage
+                </p>
+              </div>
+            </div>
+            <StageBar stage={h.current_stage} stageProgress={h.stage_progress} />
+            <p className="muted small-text">Last update: {h.lastUpdate ? fmt(h.lastUpdate) : 'none yet'}</p>
+            <div className="flags">
+              {h.needsWork > 0 && <span className="badge st-open">{h.needsWork} issue{h.needsWork > 1 ? 's' : ''} to fix</span>}
+              {h.awaitingClient > 0 && <span className="badge st-fixed">{h.awaitingClient} awaiting client</span>}
+              {h.unread > 0 && <span className="badge st-prog">{h.unread} new message{h.unread > 1 ? 's' : ''}</span>}
+              {!h.needsWork && !h.awaitingClient && !h.unread && <span className="badge st-done">All clear</span>}
+            </div>
+            {role === 'admin' && (
+              <p className="clientline">
+                <span>{h.clients.length ? h.clients.join(', ') : 'No client linked yet'}</span>
+                <button className="codechip" onClick={() => onCopy(h.claim_code)} title="Copy client code">
+                  {copied === h.claim_code ? 'Copied ✓' : h.claim_code}
+                </button>
+              </p>
+            )}
+            <div className="row">
+              <Link className="btnlink" to={`/report?house=${h.id}`}>New report</Link>
+              <Link className="btnlink secondary" to={`/dashboard?house=${h.id}`}>Open house</Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  )
+}
 
 // Staff home: every house at a glance, with what needs attention.
 export default function Admin() {
-  const { profile, role, session, signOut } = useAuth()
+  const { profile, role, session } = useAuth()
   const me = session.user.id
   const [houses, setHouses] = useState(null)
   const [error, setError] = useState('')
@@ -57,55 +114,15 @@ export default function Admin() {
     setTimeout(() => setCopied(''), 1500)
   }
 
-  const attention = houses?.filter((h) => h.needsWork || h.unread).length
-
   return (
-    <main className="page">
-      <header className="bar">
+    <Layout wide>
+      <div className="pagehead">
         <h1>Overview</h1>
-        <button className="secondary small" onClick={signOut}>Sign out</button>
-      </header>
-      <StaffNav />
-      <p className="muted">
-        Hello, {displayName(profile)}
-        {houses && ` · ${houses.length} houses · ${attention ? `${attention} need attention` : 'nothing needs attention'}`}
-      </p>
+        <p className="muted">Welcome back, {displayName(profile)}. Here is where every house stands.</p>
+      </div>
       {error && <p className="error">{error}</p>}
       {houses === null && !error && <p className="muted">Loading…</p>}
-
-      <div className="hcards">
-        {houses?.map((h) => (
-          <article key={h.id} className="card hcard">
-            <div className="bar">
-              <h2>{h.name}</h2>
-              <span className="badge st-prog">{h.house_type}</span>
-            </div>
-            <p className="muted">
-              {STAGES[stageIndex(h.current_stage)]?.label} · {h.stage_progress}% of stage
-            </p>
-            <div className="progress"><div style={{ width: h.progress_percent + '%' }} /></div>
-            <div className="bar">
-              <strong>{h.progress_percent}% complete</strong>
-              <small className="muted">Last update: {h.lastUpdate ? fmt(h.lastUpdate) : 'none yet'}</small>
-            </div>
-            <div className="flags">
-              {h.needsWork > 0 && <span className="badge st-open">{h.needsWork} issue{h.needsWork > 1 ? 's' : ''} to fix</span>}
-              {h.awaitingClient > 0 && <span className="badge st-fixed">{h.awaitingClient} awaiting client</span>}
-              {h.unread > 0 && <span className="badge st-prog">{h.unread} new message{h.unread > 1 ? 's' : ''}</span>}
-            </div>
-            {role === 'admin' && (
-              <p className="muted small-text">
-                Client: {h.clients.length ? h.clients.join(', ') : 'not linked yet'} · Code{' '}
-                <button className="link" onClick={() => copy(h.claim_code)}>{copied === h.claim_code ? 'copied' : h.claim_code}</button>
-              </p>
-            )}
-            <div className="row">
-              <Link className="btnlink" to={`/report?house=${h.id}`}>New report</Link>
-              <Link className="btnlink secondary" to={`/dashboard?house=${h.id}`}>Open house</Link>
-            </div>
-          </article>
-        ))}
-      </div>
-    </main>
+      {houses && <OverviewView houses={houses} role={role} copied={copied} onCopy={copy} />}
+    </Layout>
   )
 }

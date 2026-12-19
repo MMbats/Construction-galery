@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import Brand from '../components/Brand'
 import { useAuth } from '../auth/AuthProvider'
 import { homeFor } from '../auth/roles'
 
@@ -19,14 +20,17 @@ export default function Signup() {
   // Already signed in (e.g. the admin testing): explain instead of silently bouncing away.
   if (session && role)
     return (
-      <main className="page narrow">
+      <main className="auth">
+      <div className="authcard">
+        <Brand />
         <h1>You are already signed in</h1>
         <p className="muted">Sign out first to create a different account.</p>
         <div className="stack">
           <button onClick={signOut}>Sign out</button>
           <Link to={homeFor(role)}>Back to the app</Link>
         </div>
-      </main>
+        </div>
+    </main>
     )
 
   async function onSubmit(e) {
@@ -41,7 +45,9 @@ export default function Signup() {
   }
 
   return (
-    <main className="page narrow">
+    <main className="auth">
+      <div className="authcard">
+        <Brand />
       <h1>Create your account</h1>
       <p className="muted">View the progress of your house. You will need the house code you were given.</p>
       <form onSubmit={onSubmit} className="stack">
@@ -62,6 +68,7 @@ export default function Signup() {
         <button disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
       </form>
       <p className="muted">Already have an account? <Link to="/login">Sign in</Link></p>
+      </div>
     </main>
   )
 }
