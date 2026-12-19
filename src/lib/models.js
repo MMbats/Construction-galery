@@ -1,4 +1,4 @@
-// Real 3D models available per house type: { bungalow: '/models/bungalow.glb', ... }.
-// While a type has no entry, the "View in 3D" button is hidden and the clean 2D drawing is shown.
+// The built-in 3D model works for every house type. Later, real Blender/Sketchfab models can be
+// registered here per type, e.g. { bungalow: '/models/bungalow.glb' }, and will be used instead.
 export const MODELS = {}
-export const has3d = (type) => Boolean(MODELS[type])
+export const has3d = () => true
