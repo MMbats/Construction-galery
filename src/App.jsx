@@ -5,6 +5,7 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import { homeFor } from './auth/roles'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
+import Admin from './pages/Admin'
 import Report from './pages/Report'
 import Dashboard from './pages/Dashboard'
 import Feed from './pages/Feed'
@@ -25,6 +26,7 @@ export default function App() {
       {DevHouse && <Route path="/dev/house" element={<Suspense fallback={null}><DevHouse /></Suspense>} />}
       <Route path="/signup" element={<Signup />} />
       <Route path="/feed" element={<Feed />} />
+      <Route path="/admin" element={<ProtectedRoute roles={['admin', 'site_team']}><Admin /></ProtectedRoute>} />
       <Route path="/report" element={<ProtectedRoute roles={['admin', 'site_team']}><Report /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute roles={['client', 'admin', 'site_team']}><Dashboard /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -18,7 +18,7 @@ project: anything prefixed `VITE_` is shipped to the browser.
 ## Set up Supabase (once)
 
 1. Create a project. Authentication -> Sign In / Providers -> Email: turn **Confirm email** off for the demo.
-2. In the SQL Editor, run the files in `supabase/migrations/` **in order** (0001 ... 0009), then `supabase/seed.sql`.
+2. In the SQL Editor, run the files in `supabase/migrations/` **in order** (0001 ... 0010), then `supabase/seed.sql`.
    Each migration is run once; `seed.sql` and `0005` are safe to re-run.
 3. Create your admin: Authentication -> Users -> Add user (tick *Auto Confirm User*), then run:
    ```sql
@@ -39,7 +39,8 @@ All access rules are enforced by Postgres row-level security, not by the UI.
 ## Pages
 
 - `/login`, `/signup`
-- `/report` - mobile report form (site team and admin): house, stage, progress %, activities, areas, note, photos (compressed in the browser to 1280px JPEG), "show on website" flag
+- `/admin` - staff home (admin and site team): every house at a glance (stage, progress, last update, issues to fix, new messages, client code), with shortcuts to a new report or the house view
+- `/report` - mobile report form: house, build stage, how far through that stage, activities, areas, note, photos (compressed in the browser to 1280px JPEG), "show on website" flag. The whole-house % is computed by the database from stage weights (migration 0010)
 - `/dashboard` - client page (and, for staff, all houses): hero with 3D model, stages, Updates / Photos / Issues / Messages
 - `/feed` - **public**, no login. Embed it: `<iframe src="https://YOUR-APP/feed?embed=1&limit=6" style="width:100%;border:0;height:900px"></iframe>`
   Raw JSON for other stacks: `POST <supabase-url>/rest/v1/rpc/public_feed` with the publishable key in the `apikey` header and body `{"max_rows": 10}`.
@@ -55,7 +56,7 @@ Import the GitHub repo in Vercel (framework: Vite). Add the two environment vari
 
 ## Notes and known limits
 
-- The 3D house is generated in code (three.js, loaded only when "View in 3D" is tapped, ~250 KB gzipped). It can be replaced by Blender `.glb` models later.
+- The default house view is a clean 2D drawing driven by stage and stage progress. A 3D view (`src/components/House3D.jsx`) exists but its button is hidden until a real `.glb` model is registered in `src/lib/models.js`.
 - Messages refresh every 20 seconds; there is no push/SMS notification yet.
 - House codes are 6 characters (about 1 billion combinations) and `claim_house` has no rate limiting: fine for a demo, add throttling before production.
 - `demo-photos/` is gitignored on purpose: it holds real client-site photos.

@@ -11,7 +11,7 @@ const TYPES = {
 }
 const G = 186 // ground line (y)
 
-export default function HouseIllustration({ type = 'maisonette', stage, percent = 0 }) {
+export default function HouseIllustration({ type = 'maisonette', stage, stageProgress = 0 }) {
   const t = TYPES[type] ?? TYPES.maisonette
   const cur = Math.max(0, stageIndex(stage))
   const st = (i) => (i < cur ? 'done' : i === cur ? 'now' : 'todo')
@@ -19,8 +19,7 @@ export default function HouseIllustration({ type = 'maisonette', stage, percent 
   const x1 = x0 + t.w
   const H = t.floors * t.fh
   const top = G - H
-  const per = 100 / 6
-  const frac = cur === 2 ? Math.min(1, Math.max(0.35, (percent - 2 * per) / per)) : 1
+  const frac = cur === 2 ? Math.min(1, Math.max(0.06, stageProgress / 100)) : 1 // walls rise with the stage progress
   const wTop = G - H * frac
   const nWin = Math.max(2, Math.round(t.w / 55))
   const slot = t.w / nWin

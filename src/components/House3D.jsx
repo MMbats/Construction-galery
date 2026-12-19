@@ -34,12 +34,11 @@ function Box({ p, s, state, color, extra, detail = false }) {
   )
 }
 
-function Model({ type, cur, percent }) {
+function Model({ type, cur, stageProgress }) {
   const t = TYPES[type] ?? TYPES.maisonette
   const st = (i) => (i < cur ? 'done' : i === cur ? 'now' : 'todo')
   const H = t.floors * t.fh
-  const per = 100 / 6
-  const frac = cur === 2 ? Math.min(1, Math.max(0.35, (percent - 2 * per) / per)) : 1
+  const frac = cur === 2 ? Math.min(1, Math.max(0.06, stageProgress / 100)) : 1
   const wallH = H * frac
   const nWin = Math.max(2, Math.round(t.w / 3))
   const slot = t.w / nWin
@@ -132,7 +131,7 @@ function Model({ type, cur, percent }) {
   )
 }
 
-export default function House3D({ type, stage, percent = 0 }) {
+export default function House3D({ type, stage, stageProgress = 0 }) {
   const cur = Math.max(0, stageIndex(stage))
   const t = TYPES[type] ?? TYPES.maisonette
   return (
@@ -153,7 +152,7 @@ export default function House3D({ type, stage, percent = 0 }) {
           shadow-bias={-0.0005}
           shadow-normalBias={0.05}
         />
-        <Model type={type} cur={cur} percent={percent} />
+        <Model type={type} cur={cur} stageProgress={stageProgress} />
         <OrbitControls
           makeDefault
           enablePan={false}

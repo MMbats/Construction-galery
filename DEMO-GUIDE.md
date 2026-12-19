@@ -17,22 +17,22 @@ Two logins, so you can see both sides (the password is the same for both):
 | Client (owns "House 6") | `<CLIENT EMAIL>` | `<PASSWORD>` |
 
 ## 1. Be the site team (about 3 minutes)
-1. Open the address and sign in with the **admin** login. You land on *Daily report*.
-2. Choose **House 6**. Set the build stage and move the **progress** slider.
+1. Open the address and sign in with the **admin** login. You land on the **Overview**: every house at a glance.
+2. On **House 6** tap **New report**. Set the build stage and move the **"How far is this stage?"** slider. The whole-house percentage is worked out automatically.
 3. Tick today's activities and which part of the house the work was on.
 4. Add a few photos (they are shrunk automatically so they upload fast on weak data).
 5. Write a short note and press **Send report**.
 
 ## 2. Be the client (about 4 minutes)
 1. Press **Sign out**, then sign in with the **client** login.
-2. You see only House 6: a drawing of the house showing how far along it is (tap **View in 3D** and
-   drag to rotate), the build stages with dates, and the updates with photos.
+2. You see only House 6: a drawing of the house showing how far along it is, the build stages
+   with dates, and the updates with photos.
 3. Open **Photos** and tap a picture to view it full screen.
 4. Open **Issues** and report a problem (with a photo). This is the *snag list*.
 5. Open **Messages** and ask a question.
 
 ## 3. Be the company again (about 2 minutes)
-1. Sign in as the admin and tap **Houses, issues & messages**. Choose House 6.
+1. Sign in as the admin. On the **Overview**, tap **Open house** on House 6.
 2. In **Issues**, mark the client's problem as fixed. In **Messages**, reply.
 3. Sign back in as the client and confirm the fix. Only the client can confirm it.
 
@@ -40,7 +40,7 @@ Two logins, so you can see both sides (the password is the same for both):
 A real client creates their own account and links their house with a short code.
 1. Sign out and open `<APP URL>/signup`. Create an account with any email and password.
 2. When asked for the **house code**, enter `<HOUSE 4 CODE>`. You will now see House 4 only.
-   (As admin you can see every house's code on the *Daily report* page after choosing a house.)
+   (As admin you can see every house's code on the **Overview**.)
 
 ## 5. The public website feed
 Open `<APP URL>/feed`. No login is needed. This is how selected updates could appear on your own

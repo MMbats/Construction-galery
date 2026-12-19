@@ -8,12 +8,12 @@ export default function DevHouse() {
   const [p] = useSearchParams()
   const type = p.get('type') || 'maisonette'
   const stage = p.get('stage') || 'walls_and_floors'
-  const pct = Number(p.get('pct') || 40)
+  const sp = Number(p.get('sp') || 60)
   return (
     <main className="page">
-      <h1>{type} · {stage} · {pct}%</h1>
-      <HouseIllustration type={type} stage={stage} percent={pct} />
-      <House3D type={type} stage={stage} percent={pct} />
+      <h1>{type} · {stage} · {sp}% of stage</h1>
+      <HouseIllustration type={type} stage={stage} stageProgress={sp} />
+      <House3D type={type} stage={stage} stageProgress={sp} />
     </main>
   )
 }
