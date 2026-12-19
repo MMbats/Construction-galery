@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
@@ -7,6 +8,8 @@ import Signup from './pages/Signup'
 import Report from './pages/Report'
 import Dashboard from './pages/Dashboard'
 import Feed from './pages/Feed'
+
+const DevHouse = import.meta.env.DEV ? lazy(() => import('./pages/DevHouse')) : null
 
 function Home() {
   const { session, role, loading } = useAuth()
@@ -19,6 +22,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
+      {DevHouse && <Route path="/dev/house" element={<Suspense fallback={null}><DevHouse /></Suspense>} />}
       <Route path="/signup" element={<Signup />} />
       <Route path="/feed" element={<Feed />} />
       <Route path="/report" element={<ProtectedRoute roles={['admin', 'site_team']}><Report /></ProtectedRoute>} />

@@ -25,7 +25,6 @@ export default function HouseIllustration({ type = 'maisonette', stage, percent 
   const nWin = Math.max(2, Math.round(t.w / 55))
   const slot = t.w / nWin
   const doorIdx = Math.floor(nWin / 2)
-  const doorX = x0 + (doorIdx + 0.5) * slot
   const doorH = t.fh * 0.68
   const mid = x0 + t.w / 2
   const label = STAGES[cur]?.label
@@ -64,7 +63,6 @@ export default function HouseIllustration({ type = 'maisonette', stage, percent 
           <g key={`${f}-${i}`}>
             <rect className="f" fill="#7fb7d9" x={cx - 11} y={wy} width="22" height={wh} />
             <line x1={cx} y1={wy} x2={cx} y2={wy + wh} />
-            <line x1={cx - 14} y1={wy + wh + 2} x2={cx + 14} y2={wy + wh + 2} />
           </g>,
         )
     }
@@ -126,15 +124,13 @@ export default function HouseIllustration({ type = 'maisonette', stage, percent 
         {/* 4 windows, doors and porch */}
         <g className={`ly ${st(4)}`}>
           {openings}
-          {t.roof !== 'flat' && <rect className="f" fill="#c9cfd4" x={doorX - 22} y={G - doorH - 10} width="44" height="4" />}
         </g>
 
-        {/* 5 finishes: boundary wall with a gate, and a path */}
+        {/* 5 finishes: paving and a low boundary wall at each side */}
         <g className={`ly ${st(5)}`}>
-          <rect className="f" fill="#9aa2a8" x="24" y={G + 24} width={doorX - 24 - 16} height="9" />
-          <rect className="f" fill="#9aa2a8" x={doorX + 16} y={G + 24} width={376 - doorX - 16} height="9" />
-          <rect className="f" fill="#6c757c" x={doorX - 10} y={G + 4} width="20" height="20" />
-          {[x0 - 20, x1 + 20].map((x) => <circle key={x} className="f" fill="#5f8f6a" cx={x} cy={G - 8} r="9" />)}
+          <rect className="f" fill="#6c757c" x={x0 - 30} y={G} width={t.w + 60} height="3" />
+          <rect className="f" fill="#9aa2a8" x="26" y={G - 14} width={Math.max(10, x0 - 56)} height="14" />
+          <rect className="f" fill="#9aa2a8" x={x1 + 30} y={G - 14} width={Math.max(10, 374 - x1 - 30)} height="14" />
         </g>
 
         {(cur === 2 || cur === 3) && (
