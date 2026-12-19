@@ -4,8 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/compressImage'
 import { STAGES, overallPercent } from '../lib/stages'
-import { displayName } from '../auth/roles'
-import StaffNav from '../components/StaffNav'
+import Layout from '../components/Layout'
 import { AREAS } from '../lib/areas'
 
 const COMMON_ACTIVITIES = [
@@ -20,7 +19,7 @@ const houseLabel = (h) => (h.name.includes(String(h.unit_number)) ? h.name : `Ho
 const today = () => new Date().toLocaleDateString('en-CA') // local YYYY-MM-DD
 
 export default function Report() {
-  const { profile, role, signOut } = useAuth()
+  const { role } = useAuth()
   const [houses, setHouses] = useState([])
   const [houseId, setHouseId] = useState('')
   const [stage, setStage] = useState('')
@@ -168,105 +167,110 @@ export default function Report() {
 
   if (done)
     return (
-      <main className="page">
-        <h1>Report sent ✓</h1>
-        <div className="stack">
-          <button onClick={reset}>Send another report</button>
-          <button className="secondary" onClick={signOut}>Sign out</button>
+      <Layout>
+        <div className="card center done">
+          <div className="tick">✓</div>
+          <h1>Report sent</h1>
+          <p className="muted">The client can see it now{isPublic ? ', and it is shown on the company website' : ''}.</p>
+          <div className="stack">
+            <button onClick={reset}>Send another report</button>
+          </div>
         </div>
-      </main>
+      </Layout>
     )
 
+  const house = houses.find((h) => h.id === houseId)
+
   return (
-    <main className="page">
-      <header className="bar">
+    <Layout>
+      <div className="pagehead">
         <h1>Daily report</h1>
-        <button className="secondary small" onClick={signOut}>Sign out</button>
-      </header>
-      <StaffNav />
-      <p className="muted">Signed in as {displayName(profile)}</p>
+        <p className="muted">Tell the client what happened on site today.</p>
+      </div>
 
-      <form onSubmit={onSubmit} className="stack">
-        <label>
-          House
-          <select value={houseId} onChange={(e) => pickHouse(e.target.value)} required>
-            <option value="">Choose a house…</option>
-            {houses.map((h) => (
-              <option key={h.id} value={h.id}>{houseLabel(h)}</option>
-            ))}
-          </select>
-        </label>
+      <form onSubmit={onSubmit} className="reportform">
+        <section className="card stack">
+          <h2><span className="stepno">1</span> House and stage</h2>
+          <label>
+            House
+            <select value={houseId} onChange={(e) => pickHouse(e.target.value)} required>
+              <option value="">Choose a house…</option>
+              {houses.map((h) => (
+                <option key={h.id} value={h.id}>{houseLabel(h)}</option>
+              ))}
+            </select>
+          </label>
 
-        {houseId && (
-          <>
-            <label>
-              Current build stage
-              <select
-                value={stage}
-                onChange={(e) => {
-                  setStage(e.target.value)
-                  const h = houses.find((x) => x.id === houseId)
-                  setStageProgress(h && h.current_stage === e.target.value ? h.stage_progress : 0)
-                }}
-              >
-                {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </select>
-            </label>
-            <label>
-              How far is this stage? {stageProgress}%
-              <input type="range" min="0" max="100" step="5" value={stageProgress} onChange={(e) => setStageProgress(Number(e.target.value))} />
-            </label>
-            <p className="muted">The whole house will show <strong>{overallPercent(stage, stageProgress)}%</strong> complete.</p>
-            {role === 'admin' && (
-              <p className="muted">Client code for this house: <strong>{houses.find((h) => h.id === houseId)?.claim_code}</strong></p>
-            )}
-          </>
-        )}
-
-        <label>
-          Date
-          <input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
-        </label>
-
-        <fieldset>
-          <legend>Activities done</legend>
-          <div className="chips">
-            {[...new Set([...COMMON_ACTIVITIES, ...activities])].map((a) => (
-              <label key={a} className={'chip' + (activities.includes(a) ? ' on' : '')}>
-                <input type="checkbox" checked={activities.includes(a)} onChange={() => toggle(a)} />
-                {a}
+          {house && (
+            <>
+              <label>
+                Current build stage
+                <select
+                  value={stage}
+                  onChange={(e) => {
+                    setStage(e.target.value)
+                    setStageProgress(house.current_stage === e.target.value ? house.stage_progress : 0)
+                  }}
+                >
+                  {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                </select>
               </label>
-            ))}
-          </div>
-          <div className="row">
-            <input
-              value={custom}
-              placeholder="Other activity…"
-              onChange={(e) => setCustom(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustom())}
-            />
-            <button type="button" className="secondary" onClick={addCustom}>Add</button>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Which part of the house?</legend>
-          <div className="chips">
-            {AREAS.map((a) => (
-              <label key={a} className={'chip' + (areas.includes(a) ? ' on' : '')}>
-                <input type="checkbox" checked={areas.includes(a)} onChange={() => toggleArea(a)} />
-                {a}
+              <label>
+                How far is this stage? <strong className="pct-inline">{stageProgress}%</strong>
+                <input type="range" min="0" max="100" step="5" value={stageProgress} onChange={(e) => setStageProgress(Number(e.target.value))} />
               </label>
-            ))}
-          </div>
-        </fieldset>
+              <div className="preview">
+                <span>Whole house will show</span>
+                <strong>{overallPercent(stage, stageProgress)}%</strong>
+              </div>
+              {role === 'admin' && (
+                <p className="muted small-text">Client code for this house: <strong>{house.claim_code}</strong></p>
+              )}
+            </>
+          )}
+        </section>
 
-        <label>
-          Note
-          <textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything the client should know…" />
-        </label>
+        <section className="card stack">
+          <h2><span className="stepno">2</span> Work done</h2>
+          <label>
+            Date
+            <input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
+          </label>
+          <fieldset>
+            <legend>Activities</legend>
+            <div className="chips">
+              {[...new Set([...COMMON_ACTIVITIES, ...activities])].map((a) => (
+                <label key={a} className={'chip' + (activities.includes(a) ? ' on' : '')}>
+                  <input type="checkbox" checked={activities.includes(a)} onChange={() => toggle(a)} />
+                  {a}
+                </label>
+              ))}
+            </div>
+            <div className="row">
+              <input
+                value={custom}
+                placeholder="Other activity…"
+                onChange={(e) => setCustom(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustom())}
+              />
+              <button type="button" className="secondary" onClick={addCustom}>Add</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Which part of the house?</legend>
+            <div className="chips">
+              {AREAS.map((a) => (
+                <label key={a} className={'chip' + (areas.includes(a) ? ' on' : '')}>
+                  <input type="checkbox" checked={areas.includes(a)} onChange={() => toggleArea(a)} />
+                  {a}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
 
-        <div className="stack">
+        <section className="card stack">
+          <h2><span className="stepno">3</span> Photos and note</h2>
           <label className="photo-btn">
             📷 Add photos
             <input type="file" accept="image/*" multiple hidden onChange={onPickPhotos} />
@@ -281,17 +285,22 @@ export default function Report() {
               ))}
             </div>
           )}
+          <label>
+            Note (optional)
+            <textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything the client should know…" />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+            Also show this update on the company website
+          </label>
+        </section>
+
+        <div className="sendbar">
+          {error && <p className="error">{error}</p>}
+          {status && <p className="muted">{status}</p>}
+          <button disabled={busy}>{busy ? 'Sending…' : 'Send report'}</button>
         </div>
-
-        <label className="check">
-          <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-          Also show this update on the company website
-        </label>
-
-        {error && <p className="error">{error}</p>}
-        {status && <p className="muted">{status}</p>}
-        <button disabled={busy}>{busy ? 'Sending…' : 'Send report'}</button>
       </form>
-    </main>
+    </Layout>
   )
 }
