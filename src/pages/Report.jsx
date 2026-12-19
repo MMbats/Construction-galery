@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/compressImage'
-import { STAGES } from '../lib/stages'
+import { STAGES, overallPercent } from '../lib/stages'
+import { displayName } from '../auth/roles'
+import StaffNav from '../components/StaffNav'
 import { AREAS } from '../lib/areas'
 
 const COMMON_ACTIVITIES = [
@@ -22,7 +24,9 @@ export default function Report() {
   const [houses, setHouses] = useState([])
   const [houseId, setHouseId] = useState('')
   const [stage, setStage] = useState('')
-  const [percent, setPercent] = useState(0)
+  const [stageProgress, setStageProgress] = useState(0)
+  const [params] = useSearchParams()
+  const wantedHouse = params.get('house')
   const [date, setDate] = useState(today())
   const [activities, setActivities] = useState([])
   const [custom, setCustom] = useState('')
@@ -38,20 +42,28 @@ export default function Report() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, current_stage, progress_percent, claim_code')
+      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, claim_code')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) setError(error.message)
-        else setHouses(data)
+        else {
+          setHouses(data)
+          const w = data.find((h) => h.id === wantedHouse) // arrived from the Overview with ?house=
+          if (w) {
+            setHouseId(w.id)
+            setStage(w.current_stage)
+            setStageProgress(w.stage_progress)
+          }
+        }
       })
-  }, [])
+  }, [wantedHouse])
 
   function pickHouse(id) {
     setHouseId(id)
     const h = houses.find((x) => x.id === id)
     if (h) {
       setStage(h.current_stage)
-      setPercent(h.progress_percent)
+      setStageProgress(h.stage_progress)
     }
   }
 
@@ -108,13 +120,13 @@ export default function Report() {
     try {
       // Update stage/progress first: it is safe to repeat if the rest fails and the user retries.
       const house = houses.find((h) => h.id === houseId)
-      if (stage !== house.current_stage || percent !== house.progress_percent) {
+      if (stage !== house.current_stage || stageProgress !== house.stage_progress) {
         const { error: hErr } = await supabase
           .from('houses')
-          .update({ current_stage: stage, progress_percent: percent })
+          .update({ current_stage: stage, stage_progress: stageProgress })
           .eq('id', houseId)
         if (hErr) throw hErr
-        setHouses((cur) => cur.map((h) => (h.id === houseId ? { ...h, current_stage: stage, progress_percent: percent } : h)))
+        setHouses((cur) => cur.map((h) => (h.id === houseId ? { ...h, current_stage: stage, stage_progress: stageProgress, progress_percent: overallPercent(stage, stageProgress) } : h)))
       }
       const reportId = crypto.randomUUID()
       const paths = []
@@ -171,7 +183,8 @@ export default function Report() {
         <h1>Daily report</h1>
         <button className="secondary small" onClick={signOut}>Sign out</button>
       </header>
-      <p className="muted">Signed in as {profile.full_name} · <Link to="/dashboard">Houses, issues &amp; messages</Link></p>
+      <StaffNav />
+      <p className="muted">Signed in as {displayName(profile)}</p>
 
       <form onSubmit={onSubmit} className="stack">
         <label>
@@ -188,14 +201,22 @@ export default function Report() {
           <>
             <label>
               Current build stage
-              <select value={stage} onChange={(e) => setStage(e.target.value)}>
+              <select
+                value={stage}
+                onChange={(e) => {
+                  setStage(e.target.value)
+                  const h = houses.find((x) => x.id === houseId)
+                  setStageProgress(h && h.current_stage === e.target.value ? h.stage_progress : 0)
+                }}
+              >
                 {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
             </label>
             <label>
-              Overall progress: {percent}%
-              <input type="range" min="0" max="100" step="5" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
+              How far is this stage? {stageProgress}%
+              <input type="range" min="0" max="100" step="5" value={stageProgress} onChange={(e) => setStageProgress(Number(e.target.value))} />
             </label>
+            <p className="muted">The whole house will show <strong>{overallPercent(stage, stageProgress)}%</strong> complete.</p>
             {role === 'admin' && (
               <p className="muted">Client code for this house: <strong>{houses.find((h) => h.id === houseId)?.claim_code}</strong></p>
             )}

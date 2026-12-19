@@ -146,3 +146,15 @@ select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6b70' stroke-width='2'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 0.9rem center;
 }
+
+/* Staff pages */
+.staffnav { display: flex; gap: 0.4rem; margin: 0.4rem 0 0.8rem; }
+.staffnav a { padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+.staffnav a.active { background: var(--text); color: #fff; border-color: var(--text); }
+.hcards { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.hcard .progress { margin: 0.4rem 0; }
+.flags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; min-height: 1.2rem; }
+.btnlink { display: inline-block; text-align: center; font-weight: 600; padding: 0.6rem 1rem; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; flex: 1; }
+.btnlink.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.small-text { font-size: 0.85rem; }
+.center-text { text-align: center; margin: 0.2rem 0 0.8rem; }

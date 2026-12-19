@@ -28,3 +28,6 @@ demo-photos/
 
 # Owner demo guide with real logins: never commit (public repo)
 DEMO-GUIDE.local.md
+
+# Downloaded 3D models: check the licence before committing anything (public repo)
+model-source/

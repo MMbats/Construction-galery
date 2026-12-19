@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { signedUrlMap } from '../lib/photos'
 import { STAGES, stageIndex } from '../lib/stages'
+import { displayName } from '../auth/roles'
+import StaffNav from '../components/StaffNav'
 import HouseHero from '../components/HouseHero'
 import Lightbox from '../components/Lightbox'
 import UpdatesTab from '../components/UpdatesTab'
@@ -117,7 +119,9 @@ function HouseView({ house }) {
             <li key={s.key} className={i < current ? 'done' : i === current ? 'now' : ''}>
               <span className="dot">{i < current ? '✓' : i + 1}</span>
               {s.label}
-              {stageDates[s.key] && <small>since {fmtShort(stageDates[s.key])}</small>}
+              {(i === current || stageDates[s.key]) && (
+                <small>{[i === current && `${house.stage_progress}%`, stageDates[s.key] && `since ${fmtShort(stageDates[s.key])}`].filter(Boolean).join(' · ')}</small>
+              )}
             </li>
           ))}
         </ol>
@@ -151,18 +155,23 @@ export default function Dashboard() {
   const [adding, setAdding] = useState(false)
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
+  const [params] = useSearchParams()
+  const wanted = params.get('house')
 
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, house_type, current_stage, progress_percent')
+      .select('id, unit_number, name, house_type, current_stage, stage_progress, progress_percent')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) return setError(error.message)
         setHouses(data)
-        setHouseId((cur) => (data.some((h) => h.id === cur) ? cur : (data[0]?.id ?? '')))
+        setHouseId((cur) => {
+          const want = wanted || cur
+          return data.some((h) => h.id === want) ? want : (data[0]?.id ?? '')
+        })
       })
-  }, [version])
+  }, [version, wanted])
 
   const house = houses?.find((h) => h.id === houseId)
 
@@ -172,10 +181,8 @@ export default function Dashboard() {
         <h1>{role === 'client' ? 'Your house' : 'All houses'}</h1>
         <button className="secondary small" onClick={signOut}>Sign out</button>
       </header>
-      <p className="muted">
-        Hello, {profile.full_name}
-        {role !== 'client' && <> · <Link to="/report">New daily report</Link></>}
-      </p>
+      {role !== 'client' && <StaffNav />}
+      <p className="muted">Hello, {displayName(profile)}</p>
       {error && <p className="error">{error}</p>}
       {houses === null && !error && <p className="muted">Loading…</p>}
 
