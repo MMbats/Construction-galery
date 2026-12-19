@@ -4,8 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { signedUrlMap } from '../lib/photos'
 import { STAGES, stageIndex } from '../lib/stages'
-import { displayName } from '../auth/roles'
-import StaffNav from '../components/StaffNav'
+import Layout from '../components/Layout'
 import HouseHero from '../components/HouseHero'
 import Lightbox from '../components/Lightbox'
 import UpdatesTab from '../components/UpdatesTab'
@@ -149,7 +148,7 @@ function HouseView({ house }) {
 }
 
 export default function Dashboard() {
-  const { profile, role, signOut } = useAuth()
+  const { role } = useAuth()
   const [houses, setHouses] = useState(null)
   const [houseId, setHouseId] = useState('')
   const [adding, setAdding] = useState(false)
@@ -176,13 +175,10 @@ export default function Dashboard() {
   const house = houses?.find((h) => h.id === houseId)
 
   return (
-    <main className="page">
-      <header className="bar">
-        <h1>{role === 'client' ? 'Your house' : 'All houses'}</h1>
-        <button className="secondary small" onClick={signOut}>Sign out</button>
-      </header>
-      {role !== 'client' && <StaffNav />}
-      <p className="muted">Hello, {displayName(profile)}</p>
+    <Layout>
+      <div className="pagehead">
+        <h1>{role === 'client' ? 'Your house' : 'Houses'}</h1>
+      </div>
       {error && <p className="error">{error}</p>}
       {houses === null && !error && <p className="muted">Loading…</p>}
 
@@ -205,16 +201,16 @@ export default function Dashboard() {
           )}
           {house && <HouseView key={house.id} house={house} />}
           {role === 'client' && (
-            <p>
+            <div className="addhouse">
               {adding ? (
                 <ClaimForm onClaimed={() => { setAdding(false); setVersion((v) => v + 1) }} />
               ) : (
                 <button className="secondary" onClick={() => setAdding(true)}>+ Add another house</button>
               )}
-            </p>
+            </div>
           )}
         </>
       )}
-    </main>
+    </Layout>
   )
 }
