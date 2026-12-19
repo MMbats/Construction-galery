@@ -7,7 +7,7 @@ or remove. Your feedback decides what is built next.
 
 It works best on a phone, and also on a computer.
 
-**App address:** `<APP URL>`
+**App address:** `https://construction-galery.vercel.app`
 
 Two logins, so you can see both sides (the password is the same for both):
 
@@ -38,12 +38,12 @@ Two logins, so you can see both sides (the password is the same for both):
 
 ## 4. See how a new client would join (optional, 2 minutes)
 A real client creates their own account and links their house with a short code.
-1. Sign out and open `<APP URL>/signup`. Create an account with any email and password.
-2. When asked for the **house code**, enter `<HOUSE 4 CODE>`. You will now see House 4 only.
+1. Sign out and open `https://construction-galery.vercel.app/signup`. Create an account with any email and password.
+2. When asked for the **house code**, enter `2MWR39`. You will now see House 4 only.
    (As admin you can see every house's code on the **Overview**.)
 
 ## 5. The public website feed
-Open `<APP URL>/feed`. No login is needed. This is how selected updates could appear on your own
+Open `https://construction-galery.vercel.app/feed`. No login is needed. This is how selected updates could appear on your own
 website. You choose per update, with a tick box on the report form, whether it is shown publicly.
 
 ## What we need from you
