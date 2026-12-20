@@ -6,6 +6,7 @@ import { compressImage } from '../lib/compressImage'
 import { STAGES, overallPercent } from '../lib/stages'
 import Layout from '../components/Layout'
 import { AREAS } from '../lib/areas'
+import { groupByProject } from '../lib/projects'
 
 const COMMON_ACTIVITIES = [
   'Site clearing', 'Excavation', 'Foundation walling', 'Formwork',
@@ -41,7 +42,7 @@ export default function Report() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, claim_code')
+      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, claim_code, projects(name)')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) setError(error.message)
@@ -195,9 +196,13 @@ export default function Report() {
             House
             <select value={houseId} onChange={(e) => pickHouse(e.target.value)} required>
               <option value="">Choose a house…</option>
-              {houses.map((h) => (
-                <option key={h.id} value={h.id}>{houseLabel(h)}</option>
-              ))}
+              {groupByProject(houses).length > 1
+                ? groupByProject(houses).map((g) => (
+                    <optgroup key={g.project} label={g.project}>
+                      {g.houses.map((h) => <option key={h.id} value={h.id}>{houseLabel(h)}</option>)}
+                    </optgroup>
+                  ))
+                : houses.map((h) => <option key={h.id} value={h.id}>{houseLabel(h)}</option>)}
             </select>
           </label>
 
