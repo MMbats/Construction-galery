@@ -153,6 +153,7 @@ label.check { display: flex; align-items: center; gap: 0.6rem; font-weight: 500;
 .stages small { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
 .tabs { display: flex; gap: 0.4rem; margin: 1rem 0 0.5rem; overflow-x: auto; position: sticky; top: 52px; background: var(--bg); padding: 0.5rem 0; z-index: 5; }
 .tabs button { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 1rem; min-height: 40px; white-space: nowrap; }
+.tabs.flat { position: static; margin: 0 0 0.8rem; padding: 0; }
 .tabs button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0 0 0.6rem; }
 .tags li { background: var(--accent-soft); color: #7c2d12; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.85rem; }
