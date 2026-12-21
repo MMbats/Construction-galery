@@ -8,6 +8,7 @@ const TYPES = {
   maisonette: { floors: 2, w: 190, fh: 50, roof: 'gable' },
   mansion: { floors: 2, w: 290, fh: 50, roof: 'hip' },
   flat: { floors: 4, w: 170, fh: 38, roof: 'flat' },
+  villa: { floors: 2, w: 240, fh: 50, roof: 'gable' },
 }
 const G = 186 // ground line (y)
 

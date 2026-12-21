@@ -13,6 +13,7 @@ const TYPES = {
   maisonette: { floors: 2, w: 8, d: 8, fh: 3, roof: 'gable' },
   mansion: { floors: 2, w: 14, d: 10, fh: 3.2, roof: 'hip' },
   flat: { floors: 4, w: 9, d: 8, fh: 2.8, roof: 'flat' },
+  villa: { floors: 2, w: 12, d: 9, fh: 3, roof: 'gable' }, // Elimi Meadow villa: 4 bed, 170 sqm
 }
 const AMBER = '#f0b429'
 const BASE = 0.3 // top of the foundation
