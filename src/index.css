@@ -246,3 +246,9 @@ label.check { display: flex; align-items: center; gap: 0.6rem; font-weight: 500;
 .villa-stage { border-radius: 10px; overflow: hidden; }
 .villa-stage canvas { display: block; width: 100%; height: 460px !important; touch-action: none; }
 .room-label { background: rgba(21, 25, 29, 0.78); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+
+/* ===== Team & approvals ===== */
+.ok { color: #1f7a45; margin: 0; }
+fieldset.checks { gap: 0.4rem; }
+fieldset.checks legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+.thumbs img, .thumbs .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; background: var(--line); }

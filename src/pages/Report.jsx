@@ -149,7 +149,8 @@ export default function Report() {
         note: note.trim() || null,
         stage,
         areas,
-        is_public: isPublic,
+        // Admins publish directly; site team only ask, and an admin approves (enforced by the database too).
+        ...(role === 'admin' ? { is_public: isPublic } : { publish_requested: isPublic }),
       })
       if (repErr) throw repErr
       if (paths.length) {
@@ -172,7 +173,10 @@ export default function Report() {
         <div className="card center done">
           <div className="tick">✓</div>
           <h1>Report sent</h1>
-          <p className="muted">The client can see it now{isPublic ? ', and it is shown on the company website' : ''}.</p>
+          <p className="muted">
+            The client can see it now
+            {isPublic ? (role === 'admin' ? ', and it is shown on the company website' : '. It goes on the company website once an admin approves it') : ''}.
+          </p>
           <div className="stack">
             <button onClick={reset}>Send another report</button>
           </div>
@@ -296,7 +300,7 @@ export default function Report() {
           </label>
           <label className="check">
             <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-            Also show this update on the company website
+            {role === 'admin' ? 'Also show this update on the company website' : 'Ask to show this on the company website (an admin approves it first)'}
           </label>
         </section>
 

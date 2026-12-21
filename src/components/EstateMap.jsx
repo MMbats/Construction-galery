@@ -8,7 +8,7 @@ const Estate3D = lazy(() => import('./Estate3D'))
 
 // The whole estate on one plan: every plot coloured by how far its house is.
 // Tap a plot to see its stage and jump to the house. Plots without a house record show as empty.
-export default function EstateMap({ layout, houses, links = true, initialView = 'plan' }) {
+export default function EstateMap({ layout, houses, links = true, canReport = true, initialView = 'plan' }) {
   const [view, setView] = useState(initialView)
   const [sel, setSel] = useState(null)
   const byPlot = Object.fromEntries(houses.map((h) => [h.unit_number, h]))
@@ -76,7 +76,7 @@ export default function EstateMap({ layout, houses, links = true, initialView = 
               </span>
               {links && (
                 <span className="row">
-                  <Link className="btnlink" to={`/report?house=${picked.id}`}>New report</Link>
+                  {canReport && <Link className="btnlink" to={`/report?house=${picked.id}`}>New report</Link>}
                   <Link className="btnlink secondary" to={`/dashboard?house=${picked.id}`}>Open house</Link>
                 </span>
               )}

@@ -106,7 +106,7 @@ function HouseView({ house }) {
     ['photos', 'Photos'],
     ['issues', 'Issues'],
     ['messages', 'Messages' + (unread ? ` (${unread})` : '')],
-  ]
+  ].filter(([k]) => k !== 'messages' || role !== 'developer') // buyer messages are private from the developer
 
   return (
     <>
@@ -135,7 +135,7 @@ function HouseView({ house }) {
 
       {error && <p className="error">{error}</p>}
       {tab === 'updates' && (
-        <UpdatesTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} onAsk={(r) => { setAbout(r); setTab('messages') }} />
+        <UpdatesTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} onAsk={role === 'developer' ? null : (r) => { setAbout(r); setTab('messages') }} />
       )}
       {tab === 'photos' && <PhotosTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} />}
       {tab === 'issues' && <SnagsTab house={house} role={role} />}
