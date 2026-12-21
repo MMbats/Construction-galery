@@ -49,7 +49,10 @@ export default function Signup() {
       <div className="authcard">
         <Brand />
       <h1>Create your account</h1>
-      <p className="muted">View the progress of your house. You will need the house code you were given.</p>
+      <p className="muted">
+        Buyers: view the progress of your house (you will need the house code you were given).
+        Team members: sign up with the exact email you were invited with, then confirm it from your inbox.
+      </p>
       <form onSubmit={onSubmit} className="stack">
         <label>
           Full name
