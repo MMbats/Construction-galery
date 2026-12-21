@@ -6,6 +6,7 @@ const TYPES = [
   ['maisonette', 'Maisonette'],
   ['mansion', 'Mansion'],
   ['flat', 'Apartment block'],
+  ['villa', 'Villa'],
 ]
 
 // Admin-only: create a project, and add a numbered range of houses/plots to it in one go.
