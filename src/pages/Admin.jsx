@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { displayName } from '../auth/roles'
+import { canWork, displayName } from '../auth/roles'
 import { supabase } from '../lib/supabase'
 import { STAGES, stageIndex } from '../lib/stages'
 import Layout from '../components/Layout'
@@ -38,7 +38,7 @@ export function OverviewView({ houses, role, copied, onCopy, projects, projectId
         <div className={'kpi' + (msgs ? ' warn' : '')}><strong>{msgs}</strong><span>New messages</span></div>
       </section>
 
-      {layout && <EstateMap layout={layout} houses={houses} />}
+      {layout && <EstateMap layout={layout} houses={houses} canReport={canWork(role)} />}
 
       <div className="hcards">
         {houses.map((h) => (
@@ -70,7 +70,7 @@ export function OverviewView({ houses, role, copied, onCopy, projects, projectId
               </p>
             )}
             <div className="row">
-              <Link className="btnlink" to={`/report?house=${h.id}`}>New report</Link>
+              {canWork(role) && <Link className="btnlink" to={`/report?house=${h.id}`}>New report</Link>}
               <Link className="btnlink secondary" to={`/dashboard?house=${h.id}`}>Open house</Link>
             </div>
           </article>

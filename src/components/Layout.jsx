@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { displayName } from '../auth/roles'
+import { canWork, displayName, ROLE_LABEL } from '../auth/roles'
 import Brand from './Brand'
 
 // Page frame for every signed-in page: sticky header with brand, staff navigation and the user.
@@ -16,15 +16,17 @@ export default function Layout({ children, wide = false }) {
           {staff && (
             <nav className="topnav">
               <NavLink to="/admin">Overview</NavLink>
-              <NavLink to="/report">New report</NavLink>
+              {canWork(role) && <NavLink to="/report">New report</NavLink>}
               <NavLink to="/dashboard">Houses</NavLink>
+              {role === 'admin' && <NavLink to="/approvals">Approvals</NavLink>}
+              {role === 'admin' && <NavLink to="/team">Team</NavLink>}
             </nav>
           )}
           <div className="who">
             <span className="avatar" aria-hidden="true">{name[0]?.toUpperCase()}</span>
             <span className="who-text">
               <strong>{name}</strong>
-              <small>{role === 'admin' ? 'Admin' : role === 'site_team' ? 'Site team' : 'Client'}</small>
+              <small>{ROLE_LABEL[role] ?? 'Buyer'}</small>
             </span>
             <button className="secondary small" onClick={signOut}>Sign out</button>
           </div>

@@ -21,7 +21,8 @@ const DEFAULT_HANDOVER = [
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function SnagsTab({ house, role }) {
-  const staff = role !== 'client'
+  const staff = role === 'admin' || role === 'site_team'
+  const client = role === 'client'
   const isAdmin = role === 'admin'
   const [snags, setSnags] = useState(null)
   const [items, setItems] = useState(null)
@@ -94,8 +95,8 @@ export default function SnagsTab({ house, role }) {
     <>
       {error && <p className="error">{error}</p>}
 
-      <h2>Report an issue</h2>
-      <form onSubmit={submit} className="card stack">
+      {(staff || client) && <h2>Report an issue</h2>}
+      {(staff || client) && <form onSubmit={submit} className="card stack">
         <label>
           What is wrong?
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. Crack above bedroom window" required />
@@ -116,7 +117,7 @@ export default function SnagsTab({ house, role }) {
           <input type="file" accept="image/*" hidden onChange={(e) => setPhoto(e.target.files[0] ?? null)} />
         </label>
         <button disabled={busy}>{busy ? 'Sending…' : 'Submit'}</button>
-      </form>
+      </form>}
 
       <h2>Snag list</h2>
       {snags === null && <p className="muted">Loading…</p>}
@@ -137,7 +138,7 @@ export default function SnagsTab({ house, role }) {
           <div className="row">
             {staff && s.status === 'open' && <button className="secondary small" onClick={() => setStatus(s.id, 'in_progress')}>Start work</button>}
             {staff && (s.status === 'open' || s.status === 'in_progress') && <button className="small" onClick={() => setStatus(s.id, 'fixed')}>Mark fixed</button>}
-            {!staff && s.status === 'fixed' && (
+            {client && s.status === 'fixed' && (
               <>
                 <button className="small" onClick={() => setStatus(s.id, 'verified')}>Confirm it is fixed</button>
                 <button className="secondary small" onClick={() => setStatus(s.id, 'open')}>Still a problem</button>
@@ -167,7 +168,7 @@ export default function SnagsTab({ house, role }) {
               {i.accepted_at ? (
                 <small className="muted">Accepted {fmt(i.accepted_at)}</small>
               ) : i.ready ? (
-                !staff ? <button className="small" onClick={() => run(() => supabase.rpc('accept_handover_item', { item: i.id }))}>Accept</button> : <small className="muted">Awaiting client</small>
+                client ? <button className="small" onClick={() => run(() => supabase.rpc('accept_handover_item', { item: i.id }))}>Accept</button> : <small className="muted">Awaiting client</small>
               ) : isAdmin ? (
                 <button className="secondary small" onClick={() => run(() => supabase.from('handover_items').update({ ready: true }).eq('id', i.id))}>Mark ready</button>
               ) : (

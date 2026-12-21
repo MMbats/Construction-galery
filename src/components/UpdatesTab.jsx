@@ -37,7 +37,7 @@ export default function UpdatesTab({ reports, urls, onOpenPhoto, onAsk }) {
               })}
             </div>
           )}
-          <button className="link" onClick={() => onAsk(r)}>Ask about this update</button>
+          {onAsk && <button className="link" onClick={() => onAsk(r)}>Ask about this update</button>}
         </article>
       </div>
     )
