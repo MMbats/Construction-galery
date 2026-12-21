@@ -207,3 +207,33 @@ label.check { display: flex; align-items: center; gap: 0.6rem; font-weight: 500;
 .fphotos:has(> :only-child) { grid-template-columns: 1fr; }
 .fbody { padding: 1rem; }
 .fbody p { margin: 0.4rem 0; }
+
+/* ===== Estate plan (2D plan + 3D estate) ===== */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { background: var(--surface); color: var(--ink); border: 0; border-radius: 0; min-height: 34px; padding: 0.3rem 0.9rem; font-size: 0.85rem; }
+.seg button.on { background: var(--ink); color: #fff; }
+.estate-svg { display: block; width: 100%; height: auto; margin-top: 0.6rem; border-radius: 10px; }
+.es-ground { fill: #c9d8b9; }
+.es-road { fill: #8d9297; }
+.es-green { fill: #8fbf78; }
+.es-yard { fill: #c9b38f; }
+.es-amenity { font-size: 13px; font-weight: 700; fill: #2c3a2a; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.es-plot { cursor: pointer; }
+.es-plot rect { stroke: #ffffff; stroke-width: 1.5; }
+.es-plot:hover rect { stroke: var(--ink); }
+.es-plot.on rect { stroke: var(--amber); stroke-width: 4; }
+.es-plot.none text { fill: #9a9384; }
+.es-plot text { font-size: 17px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.es-plot text.light { fill: #fff; }
+.es-issue { fill: var(--danger); stroke: #fff; stroke-width: 1.5; }
+.es-legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+.es-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.es-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+.es-legend .es-ramp i { width: 44px; background: linear-gradient(90deg, rgb(214, 232, 205), rgb(38, 112, 72)); }
+.es-legend i.es-issue-dot { border-radius: 50%; background: var(--danger); border: 0; width: 10px; height: 10px; }
+.es-picked { display: grid; gap: 0.35rem; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+.estate-3d { position: relative; border-radius: 10px; overflow: hidden; text-align: center; background: #dfe6ea; margin-top: 0.6rem; }
+.estate-3d canvas { display: block; width: 100%; height: 440px !important; touch-action: none; }
+.estate-3d.loading { height: 440px; display: grid; place-items: center; color: var(--muted); }
+.estate-3d small { display: block; color: var(--muted); padding: 0.3rem 0 0.5rem; }
+.estate-tip { position: absolute; top: 10px; left: 10px; background: rgba(21, 25, 29, 0.85); color: #fff; font-size: 0.85rem; padding: 0.3rem 0.6rem; border-radius: 8px; pointer-events: none; }
