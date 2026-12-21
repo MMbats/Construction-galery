@@ -3,6 +3,7 @@ import HouseIllustration from '../components/HouseIllustration'
 import House3D from '../components/House3D'
 import { OverviewView } from './Admin'
 import EstateMap from '../components/EstateMap'
+import VillaExplore from '../components/VillaExplore'
 import { elimiMeadows } from '../lib/layouts/elimiMeadows'
 import { STAGES, overallPercent } from '../lib/stages'
 
@@ -28,6 +29,13 @@ export default function DevHouse() {
   const type = p.get('type') || 'maisonette'
   const stage = p.get('stage') || 'walls_and_floors'
   const sp = Number(p.get('sp') || 60)
+  if (p.get('view') === 'villa')
+    return (
+      <main className="page wide">
+        <h1>Explore the villa</h1>
+        <VillaExplore />
+      </main>
+    )
   if (p.get('view') === 'estate')
     return (
       <main className="page wide">
