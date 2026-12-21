@@ -39,7 +39,13 @@ export function AuthProvider({ children }) {
     loading: session === undefined || (!!session && !currentProfile),
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
     signUp: (email, password, fullName) =>
-      supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } }),
+      // emailRedirectTo: the confirm link brings you back to the site you signed up on
+      // (localhost while testing, the live site otherwise). Supabase must list it under Redirect URLs.
+      supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin },
+      }),
     signOut: () => supabase.auth.signOut(),
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
