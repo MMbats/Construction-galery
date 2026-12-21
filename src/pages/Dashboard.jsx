@@ -187,6 +187,12 @@ export default function Dashboard() {
         <>
           <p>Enter the house code you were given to see your house.</p>
           <ClaimForm onClaimed={() => setVersion((v) => v + 1)} />
+          {role === 'client' && (
+            <p className="muted">
+              Company staff? You don't need a code. Ask the admin to add this exact email on the Team page,
+              then sign out and back in.
+            </p>
+          )}
         </>
       )}
 
