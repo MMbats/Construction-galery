@@ -8,15 +8,19 @@ import Layout from '../components/Layout'
 import ProgressRing from '../components/ProgressRing'
 import StageBar from '../components/StageBar'
 import ProjectTools from '../components/ProjectTools'
+import EstateMap from '../components/EstateMap'
+import { layoutForProject } from '../lib/layouts'
 
 const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const TYPE_LABEL = { bungalow: 'Bungalow', maisonette: 'Maisonette', mansion: 'Mansion', flat: 'Apartment block' }
+const TYPE_LABEL = { bungalow: 'Bungalow', maisonette: 'Maisonette', mansion: 'Mansion', flat: 'Apartment block', villa: 'Villa' }
 
 // Presentational part (also used by the dev preview with sample data).
 export function OverviewView({ houses, role, copied, onCopy, projects, projectId, onProject }) {
   const avg = houses.length ? Math.round(houses.reduce((s, h) => s + h.progress_percent, 0) / houses.length) : 0
   const issues = houses.reduce((s, h) => s + h.needsWork, 0)
   const msgs = houses.reduce((s, h) => s + h.unread, 0)
+  const current = projectId ? projects?.find((p) => p.id === projectId) : projects?.length === 1 ? projects[0] : null
+  const layout = layoutForProject(current?.name)
   return (
     <>
       {projects && projects.length > 1 && (
@@ -33,6 +37,8 @@ export function OverviewView({ houses, role, copied, onCopy, projects, projectId
         <div className={'kpi' + (issues ? ' warn' : '')}><strong>{issues}</strong><span>Issues to fix</span></div>
         <div className={'kpi' + (msgs ? ' warn' : '')}><strong>{msgs}</strong><span>New messages</span></div>
       </section>
+
+      {layout && <EstateMap layout={layout} houses={houses} />}
 
       <div className="hcards">
         {houses.map((h) => (
