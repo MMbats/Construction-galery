@@ -6,6 +6,7 @@ import { compressImage } from '../lib/compressImage'
 import { STAGES, overallPercent } from '../lib/stages'
 import Layout from '../components/Layout'
 import { AREAS } from '../lib/areas'
+import { groupByProject } from '../lib/projects'
 
 const COMMON_ACTIVITIES = [
   'Site clearing', 'Excavation', 'Foundation walling', 'Formwork',
@@ -41,7 +42,7 @@ export default function Report() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, claim_code')
+      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, claim_code, projects(name)')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) setError(error.message)
@@ -148,7 +149,8 @@ export default function Report() {
         note: note.trim() || null,
         stage,
         areas,
-        is_public: isPublic,
+        // Admins publish directly; site team only ask, and an admin approves (enforced by the database too).
+        ...(role === 'admin' ? { is_public: isPublic } : { publish_requested: isPublic }),
       })
       if (repErr) throw repErr
       if (paths.length) {
@@ -171,7 +173,10 @@ export default function Report() {
         <div className="card center done">
           <div className="tick">✓</div>
           <h1>Report sent</h1>
-          <p className="muted">The client can see it now{isPublic ? ', and it is shown on the company website' : ''}.</p>
+          <p className="muted">
+            The client can see it now
+            {isPublic ? (role === 'admin' ? ', and it is shown on the company website' : '. It goes on the company website once an admin approves it') : ''}.
+          </p>
           <div className="stack">
             <button onClick={reset}>Send another report</button>
           </div>
@@ -195,9 +200,13 @@ export default function Report() {
             House
             <select value={houseId} onChange={(e) => pickHouse(e.target.value)} required>
               <option value="">Choose a house…</option>
-              {houses.map((h) => (
-                <option key={h.id} value={h.id}>{houseLabel(h)}</option>
-              ))}
+              {groupByProject(houses).length > 1
+                ? groupByProject(houses).map((g) => (
+                    <optgroup key={g.project} label={g.project}>
+                      {g.houses.map((h) => <option key={h.id} value={h.id}>{houseLabel(h)}</option>)}
+                    </optgroup>
+                  ))
+                : houses.map((h) => <option key={h.id} value={h.id}>{houseLabel(h)}</option>)}
             </select>
           </label>
 
@@ -291,7 +300,7 @@ export default function Report() {
           </label>
           <label className="check">
             <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-            Also show this update on the company website
+            {role === 'admin' ? 'Also show this update on the company website' : 'Ask to show this on the company website (an admin approves it first)'}
           </label>
         </section>
 

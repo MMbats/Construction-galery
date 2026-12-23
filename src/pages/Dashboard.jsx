@@ -11,6 +11,7 @@ import UpdatesTab from '../components/UpdatesTab'
 import PhotosTab from '../components/PhotosTab'
 import SnagsTab from '../components/SnagsTab'
 import MessagesTab from '../components/MessagesTab'
+import { groupByProject } from '../lib/projects'
 
 const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
@@ -105,7 +106,7 @@ function HouseView({ house }) {
     ['photos', 'Photos'],
     ['issues', 'Issues'],
     ['messages', 'Messages' + (unread ? ` (${unread})` : '')],
-  ]
+  ].filter(([k]) => k !== 'messages' || role !== 'developer') // buyer messages are private from the developer
 
   return (
     <>
@@ -134,7 +135,7 @@ function HouseView({ house }) {
 
       {error && <p className="error">{error}</p>}
       {tab === 'updates' && (
-        <UpdatesTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} onAsk={(r) => { setAbout(r); setTab('messages') }} />
+        <UpdatesTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} onAsk={role === 'developer' ? null : (r) => { setAbout(r); setTab('messages') }} />
       )}
       {tab === 'photos' && <PhotosTab reports={reports} urls={urls} onOpenPhoto={(photos, index) => setBox({ photos, index })} />}
       {tab === 'issues' && <SnagsTab house={house} role={role} />}
@@ -160,7 +161,7 @@ export default function Dashboard() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, house_type, current_stage, stage_progress, progress_percent')
+      .select('id, unit_number, name, house_type, current_stage, stage_progress, progress_percent, projects(name)')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) return setError(error.message)
@@ -186,6 +187,12 @@ export default function Dashboard() {
         <>
           <p>Enter the house code you were given to see your house.</p>
           <ClaimForm onClaimed={() => setVersion((v) => v + 1)} />
+          {role === 'client' && (
+            <p className="muted">
+              Company staff? You don't need a code. Ask the admin to add this exact email on the Team page,
+              then sign out and back in.
+            </p>
+          )}
         </>
       )}
 
@@ -195,7 +202,13 @@ export default function Dashboard() {
             <label>
               House
               <select value={houseId} onChange={(e) => setHouseId(e.target.value)}>
-                {houses.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+                {groupByProject(houses).length > 1
+                  ? groupByProject(houses).map((g) => (
+                      <optgroup key={g.project} label={g.project}>
+                        {g.houses.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+                      </optgroup>
+                    ))
+                  : houses.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
             </label>
           )}

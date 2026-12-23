@@ -1,29 +1,44 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { displayName } from '../auth/roles'
+import { canWork, displayName } from '../auth/roles'
 import { supabase } from '../lib/supabase'
 import { STAGES, stageIndex } from '../lib/stages'
 import Layout from '../components/Layout'
 import ProgressRing from '../components/ProgressRing'
 import StageBar from '../components/StageBar'
+import ProjectTools from '../components/ProjectTools'
+import EstateMap from '../components/EstateMap'
+import { layoutForProject } from '../lib/layouts'
 
 const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const TYPE_LABEL = { bungalow: 'Bungalow', maisonette: 'Maisonette', mansion: 'Mansion', flat: 'Apartment block' }
+const TYPE_LABEL = { bungalow: 'Bungalow', maisonette: 'Maisonette', mansion: 'Mansion', flat: 'Apartment block', villa: 'Villa' }
 
 // Presentational part (also used by the dev preview with sample data).
-export function OverviewView({ houses, role, copied, onCopy }) {
+export function OverviewView({ houses, role, copied, onCopy, projects, projectId, onProject }) {
   const avg = houses.length ? Math.round(houses.reduce((s, h) => s + h.progress_percent, 0) / houses.length) : 0
   const issues = houses.reduce((s, h) => s + h.needsWork, 0)
   const msgs = houses.reduce((s, h) => s + h.unread, 0)
+  const current = projectId ? projects?.find((p) => p.id === projectId) : projects?.length === 1 ? projects[0] : null
+  const layout = layoutForProject(current?.name)
   return (
     <>
+      {projects && projects.length > 1 && (
+        <div className="tabs flat">
+          <button className={projectId === '' ? 'on' : ''} onClick={() => onProject('')}>All projects</button>
+          {projects.map((p) => (
+            <button key={p.id} className={projectId === p.id ? 'on' : ''} onClick={() => onProject(p.id)}>{p.name}</button>
+          ))}
+        </div>
+      )}
       <section className="kpis">
         <div className="kpi"><strong>{houses.length}</strong><span>Houses</span></div>
         <div className="kpi"><strong>{avg}%</strong><span>Average progress</span></div>
         <div className={'kpi' + (issues ? ' warn' : '')}><strong>{issues}</strong><span>Issues to fix</span></div>
         <div className={'kpi' + (msgs ? ' warn' : '')}><strong>{msgs}</strong><span>New messages</span></div>
       </section>
+
+      {layout && <EstateMap layout={layout} houses={houses} canReport={canWork(role)} />}
 
       <div className="hcards">
         {houses.map((h) => (
@@ -55,7 +70,7 @@ export function OverviewView({ houses, role, copied, onCopy }) {
               </p>
             )}
             <div className="row">
-              <Link className="btnlink" to={`/report?house=${h.id}`}>New report</Link>
+              {canWork(role) && <Link className="btnlink" to={`/report?house=${h.id}`}>New report</Link>}
               <Link className="btnlink secondary" to={`/dashboard?house=${h.id}`}>Open house</Link>
             </div>
           </article>
@@ -70,6 +85,9 @@ export default function Admin() {
   const { profile, role, session } = useAuth()
   const me = session.user.id
   const [houses, setHouses] = useState(null)
+  const [projects, setProjects] = useState([])
+  const [projectId, setProjectId] = useState('')
+  const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState('')
 
@@ -77,18 +95,20 @@ export default function Admin() {
     let cancelled = false
     async function load() {
       const res = await Promise.all([
-        supabase.from('houses').select('id, unit_number, name, house_type, current_stage, stage_progress, progress_percent, claim_code').order('unit_number'),
+        supabase.from('houses').select('id, project_id, unit_number, name, house_type, current_stage, stage_progress, progress_percent, claim_code').order('unit_number'),
         supabase.from('daily_reports').select('house_id, report_date').order('report_date', { ascending: false }).limit(300),
         supabase.from('snags').select('house_id, status').neq('status', 'verified'),
         supabase.from('messages').select('house_id, created_at').neq('author', me).limit(500),
         supabase.from('message_reads').select('house_id, last_read_at').eq('user_id', me),
         supabase.from('client_houses').select('house_id, user_id'),
         supabase.from('profiles').select('id, full_name'),
+        supabase.from('projects').select('id, name').order('created_at'),
       ])
       if (cancelled) return
       const bad = res.find((r) => r.error)
       if (bad) return setError(bad.error.message)
-      const [h, r, s, m, rd, l, p] = res.map((x) => x.data)
+      const [h, r, s, m, rd, l, p, pr] = res.map((x) => x.data)
+      setProjects(pr)
       const lastRead = Object.fromEntries(rd.map((x) => [x.house_id, x.last_read_at]))
       const names = Object.fromEntries(p.map((x) => [x.id, displayName(x)]))
       setHouses(
@@ -106,7 +126,7 @@ export default function Admin() {
     return () => {
       cancelled = true
     }
-  }, [me])
+  }, [me, version])
 
   async function copy(code) {
     await navigator.clipboard?.writeText(code)
@@ -122,7 +142,20 @@ export default function Admin() {
       </div>
       {error && <p className="error">{error}</p>}
       {houses === null && !error && <p className="muted">Loading…</p>}
-      {houses && <OverviewView houses={houses} role={role} copied={copied} onCopy={copy} />}
+      {role === 'admin' && houses && (
+        <ProjectTools projects={projects} defaultProjectId={projectId} onChanged={() => setVersion((v) => v + 1)} />
+      )}
+      {houses && (
+        <OverviewView
+          houses={projectId ? houses.filter((h) => h.project_id === projectId) : houses}
+          role={role}
+          copied={copied}
+          onCopy={copy}
+          projects={projects}
+          projectId={projectId}
+          onProject={setProjectId}
+        />
+      )}
     </Layout>
   )
 }
