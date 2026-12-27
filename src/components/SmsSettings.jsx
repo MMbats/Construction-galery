@@ -16,12 +16,15 @@ export default function SmsSettings({ showSubscription = true }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false) // true when the stored settings are what's shown
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     supabase.from('profiles').select('phone, sms_opt_in').eq('id', me).single().then(({ data }) => {
       if (!data) return
       setPhone(data.phone ?? '')
       setOptIn(data.sms_opt_in)
+      setSaved(true)
     })
     if (!showSubscription) return
     supabase.from('subscriptions').select('status, current_period_end').eq('user_id', me)
@@ -39,6 +42,8 @@ export default function SmsSettings({ showSubscription = true }) {
     const { error } = await supabase.rpc('set_my_sms', { p_phone: phone, p_opt_in: optIn })
     setBusy(false)
     if (error) return setError(error.message)
+    setSaved(true)
+    setEditing(false)
     setMsg(optIn && phone ? 'Saved. You will get SMS updates.' : 'Saved. You will not get SMS updates.')
   }
 
@@ -58,6 +63,12 @@ export default function SmsSettings({ showSubscription = true }) {
           </p>
         )
       )}
+      {saved && optIn && phone && !editing ? (
+        <div className="bar">
+          <span className="ok">SMS updates on · {phone}</span>
+          <button className="secondary small" onClick={() => setEditing(true)}>Change</button>
+        </div>
+      ) : (
       <form onSubmit={save} className="stack">
         <label>
           Phone number
@@ -65,12 +76,13 @@ export default function SmsSettings({ showSubscription = true }) {
         </label>
         <label className="check">
           <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} />
-          Send me an SMS with my house's progress on the 7th, 14th and 21st, and a summary on the 28th. I can turn this off any time.
+          Send me weekly SMS updates and a monthly summary. I can turn this off any time.
         </label>
         {error && <p className="error">{error}</p>}
         {msg && <p className="ok">{msg}</p>}
         <button disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </form>
+      )}
     </section>
   )
 }
