@@ -12,6 +12,7 @@ import PhotosTab from '../components/PhotosTab'
 import SnagsTab from '../components/SnagsTab'
 import MessagesTab from '../components/MessagesTab'
 import { groupByProject } from '../lib/projects'
+import SmsSettings from '../components/SmsSettings'
 
 const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
@@ -213,6 +214,7 @@ export default function Dashboard() {
             </label>
           )}
           {house && <HouseView key={house.id} house={house} />}
+          {role === 'client' && <SmsSettings />}
           {role === 'client' && (
             <div className="addhouse">
               {adding ? (

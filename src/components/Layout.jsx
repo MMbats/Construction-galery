@@ -20,6 +20,7 @@ export default function Layout({ children, wide = false }) {
               <NavLink to="/dashboard">Houses</NavLink>
               {role === 'admin' && <NavLink to="/approvals">Approvals</NavLink>}
               {role === 'admin' && <NavLink to="/team">Team</NavLink>}
+              {role === 'admin' && <NavLink to="/billing">Billing</NavLink>}
             </nav>
           )}
           <div className="who">

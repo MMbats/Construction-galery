@@ -11,6 +11,7 @@ import Dashboard from './pages/Dashboard'
 import Feed from './pages/Feed'
 import Team from './pages/Team'
 import Approvals from './pages/Approvals'
+import Billing from './pages/Billing'
 
 const DevHouse = import.meta.env.DEV ? lazy(() => import('./pages/DevHouse')) : null
 
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/admin" element={<ProtectedRoute roles={['admin', 'site_team', 'developer']}><Admin /></ProtectedRoute>} />
       <Route path="/team" element={<ProtectedRoute roles={['admin']}><Team /></ProtectedRoute>} />
       <Route path="/approvals" element={<ProtectedRoute roles={['admin']}><Approvals /></ProtectedRoute>} />
+      <Route path="/billing" element={<ProtectedRoute roles={['admin']}><Billing /></ProtectedRoute>} />
       <Route path="/report" element={<ProtectedRoute roles={['admin', 'site_team']}><Report /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute roles={['client', 'admin', 'site_team', 'developer']}><Dashboard /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
