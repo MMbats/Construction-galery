@@ -1,8 +1,6 @@
 import { STAGES, stageIndex } from '../lib/stages'
 
-// Flat elevation drawing, technical style: finished stages solid, the current stage in amber,
-// later stages dashed grey. While the walls stage is current they rise with the progress %.
-// Colours for each state live in index.css (.ly.done / .ly.now / .ly.todo).
+// Elevation drawing. Colours: .ly.done / .ly.now / .ly.todo in index.css
 const TYPES = {
   bungalow: { floors: 1, w: 220, fh: 58, roof: 'hip' },
   maisonette: { floors: 2, w: 190, fh: 50, roof: 'gable' },

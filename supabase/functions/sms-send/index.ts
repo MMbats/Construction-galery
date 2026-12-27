@@ -1,13 +1,5 @@
-// sms-send: Supabase Edge Function. Sends queued SMS from public.sms_outbox through Africa's Talking.
-// A schedule (pg_cron) calls it every 10 minutes. It runs on Supabase's servers, so the Africa's Talking
-// API key never reaches a browser or this repo: it is stored as an Edge Function secret.
-//
-// Secrets to set (Supabase > Edge Functions > Secrets):
-//   AT_USERNAME   'sandbox' while testing (sends nothing real), your Africa's Talking username when live
-//   AT_API_KEY    the API key from Africa's Talking (sandbox key while testing)
-//   AT_SENDER_ID  leave empty until Safaricom approves NEXTAGE, then set it to NEXTAGE
-//   CRON_SECRET   a long random string; only callers that know it can trigger sending
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+// Sends queued sms_outbox rows via Africa's Talking. Called by pg_cron every 10 min.
+// Secrets: AT_USERNAME ('sandbox' for testing), AT_API_KEY, AT_SENDER_ID (optional), CRON_SECRET
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
@@ -20,9 +12,9 @@ const AT_URL =
     ? 'https://api.sandbox.africastalking.com/version1/messaging'
     : 'https://api.africastalking.com/version1/messaging'
 
-// Africa's Talking status codes: 100 Processed, 101 Sent, 102 Queued = accepted.
+// 100 processed, 101 sent, 102 queued
 const ACCEPTED = new Set([100, 101, 102])
-// Retrying these is pointless (bad number, blacklisted/opted out, bad sender ID): fail at once.
+// don't retry: bad sender id, bad number, blacklisted
 const PERMANENT = new Set([402, 403, 406])
 const MAX_ATTEMPTS = 3
 
@@ -30,11 +22,10 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 Deno.serve(async (req) => {
-  // Without the secret, anyone who finds this URL could make us send (and pay for) SMS.
   if (!CRON_SECRET || req.headers.get('x-cron-secret') !== CRON_SECRET) return json({ error: 'unauthorized' }, 401)
   if (!AT_USERNAME || !AT_API_KEY) return json({ error: 'Africa\'s Talking secrets not set' }, 500)
 
-  // Quiet hours: only send 08:00-20:00 Nairobi time (UTC+3 all year). Queued messages wait until morning.
+  // only 8am-8pm Nairobi (UTC+3)
   const hour = (new Date().getUTCHours() + 3) % 24
   if (hour < 8 || hour >= 20) return json({ skipped: 'quiet hours' })
 
@@ -75,7 +66,7 @@ Deno.serve(async (req) => {
     } else {
       failed++
       const giveUp = PERMANENT.has(code) || r.attempts >= MAX_ATTEMPTS
-      // Back off: 20 min after the 1st failure, 40 after the 2nd. Stops hammering the API when it's down.
+      // backoff: 20 min, then 40
       const retryAt = new Date(Date.now() + 2 ** r.attempts * 10 * 60_000).toISOString()
       await db.from('sms_outbox').update({
         status: giveUp ? 'failed' : 'queued', next_attempt_at: retryAt, error: reason.slice(0, 300),

@@ -1,20 +1,11 @@
--- 0017_sms_sending_and_billing_admin.sql
--- Run after 0016. Safe to re-run.
---
--- 1. The $25/month plan.
--- 2. claim_sms_batch(): the SMS sender (an Edge Function) takes queued messages with this, so two runs at
---    the same time can never both send the same SMS (FOR UPDATE SKIP LOCKED). Only the server can call it.
--- 3. Admin tools: list buyers with their subscription, mark a buyer as paid (bank transfer / cash, until
---    Paystack is live), queue a test SMS to yourself, and run a weekly/monthly queue by hand.
+-- $25 plan, sms batch claiming, billing admin functions
 
 -- ---------- 1. Plan ----------
--- Price is in cents: 2500 = $25.00. If Nextage only has a KES bank account, switch to KES later
--- (e.g. 325000 = KES 3,250.00) to match the Paystack plan.
+-- cents (2500 = $25)
 insert into public.plans (code, name, price_cents, currency, interval)
 values ('monthly', 'Monthly progress updates', 2500, 'USD', 'monthly')
 on conflict (code) do update set price_cents = excluded.price_cents, currency = excluded.currency, name = excluded.name;
 
--- Payments: admins may record manual ones.
 drop policy if exists "payments: admin all" on public.payments;
 create policy "payments: admin all" on public.payments for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
@@ -29,7 +20,7 @@ returns setof public.sms_outbox
 language plpgsql security definer set search_path = ''
 as $$
 begin
-  -- A run that crashed mid-way leaves rows in 'sending': give them back to the queue after 15 minutes.
+  -- requeue rows stuck from a crashed run
   update public.sms_outbox set status = 'queued'
    where status = 'sending' and claimed_at < now() - interval '15 minutes';
 
@@ -49,7 +40,7 @@ revoke all on function public.claim_sms_batch(int) from public, anon, authentica
 grant execute on function public.claim_sms_batch(int) to service_role;
 
 -- ---------- 3. Admin tools ----------
--- Buyers, their houses, phone/SMS consent and subscription. Emails live in auth.users, hence a function.
+-- needs auth.users for emails
 create or replace function public.billing_list()
 returns table (id uuid, email text, full_name text, phone text, sms_opt_in boolean,
                houses text[], status public.sub_status, paid_until timestamptz)
@@ -73,8 +64,7 @@ $$;
 revoke all on function public.billing_list() from public, anon;
 grant execute on function public.billing_list() to authenticated;
 
--- Mark a buyer as paid for N months (payment received outside Paystack). Records a 'manual' payment
--- so there is always a paper trail of who extended what.
+-- for payments made outside paystack; logs a 'manual' payment
 create or replace function public.admin_mark_paid(p_user uuid, p_months int default 1)
 returns timestamptz
 language plpgsql security definer set search_path = ''
@@ -109,7 +99,6 @@ $$;
 revoke all on function public.admin_mark_paid(uuid, int) from public, anon;
 grant execute on function public.admin_mark_paid(uuid, int) to authenticated;
 
--- Queue a test SMS to the admin's own phone (set it on the Billing page first).
 create or replace function public.admin_test_sms()
 returns void
 language plpgsql security definer set search_path = ''
@@ -126,7 +115,6 @@ $$;
 revoke all on function public.admin_test_sms() from public, anon;
 grant execute on function public.admin_test_sms() to authenticated;
 
--- Run a queue by hand (the monthly schedule does this automatically). Dedupe keys stop repeats.
 create or replace function public.admin_queue_sms(slot int)
 returns int
 language plpgsql security definer set search_path = ''

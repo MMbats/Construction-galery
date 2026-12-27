@@ -3,11 +3,8 @@ import { Canvas } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 
-// "Explore the villa": the Elimi Meadow villa's ground floor. Lifting the roof cuts the walls
-// down to 1.2 m, the usual floor-plan view, so every room can be seen from above.
-// Room positions are traced from the developer's marketing floor plan (metres, approximate),
-// so treat it as an artist's impression until we have the architect's measured drawings.
-// x = left -> right, z = back (courtyard) -> front (lounge, entrance).
+// Elimi villa ground floor. Rooms traced from the marketing floor plan (approximate).
+// x: left->right, z: back (courtyard) -> front (entrance)
 const ROOMS = [
   { name: 'Bedroom 2', x: [1.6, 5.0], z: [0.2, 3.6], floor: '#c9b79a', bed: true },
   { name: 'Courtyard', x: [5.2, 8.6], z: [0.2, 3.6], floor: '#8fae74', open: true },

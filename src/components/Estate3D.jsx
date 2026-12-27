@@ -5,9 +5,8 @@ import * as THREE from 'three'
 import { stageIndex } from '../lib/stages'
 import { progressColor } from '../lib/layouts'
 
-// The estate plan in 3D. Every plot carries a small model of its house at its real stage:
-// cleared ground -> slab -> walls rising -> roof -> windows -> finished villa colours.
-// Plan pixels / 10 = scene units; the plan's centre is the scene's origin.
+// Estate plan in 3D, each plot shows its house at its current stage.
+// plan px / 10 = scene units, plan centre = origin
 const S = 10
 const AMBER = '#f0b429'
 const RAW = new THREE.Color('#b3b5b1') // bare blockwork

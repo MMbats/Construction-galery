@@ -4,10 +4,7 @@ import { Edges, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { stageIndex } from '../lib/stages'
 
-// Architectural model of the house, generated in code (no model files). Every stage shows its real
-// construction progress: footing with rebar -> walls rising -> roof sweeping across -> doors and
-// windows fitted one by one -> paint and paving. Finished work is solid, the stage in progress has
-// an amber outline, stages still to come are faint outlines. A Blender .glb can replace this later.
+// House model built in code. Done stages solid, current stage outlined amber, later stages faint.
 const TYPES = {
   bungalow: { floors: 1, w: 10, d: 8, fh: 3, roof: 'hip' },
   maisonette: { floors: 2, w: 8, d: 8, fh: 3, roof: 'gable' },

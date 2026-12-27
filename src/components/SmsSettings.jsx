@@ -4,8 +4,6 @@ import { supabase } from '../lib/supabase'
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// Phone number + SMS consent, and (for buyers) the subscription status.
-// Saved through set_my_sms(), which only touches phone/consent: nobody can change their role from here.
 export default function SmsSettings({ showSubscription = true }) {
   const { session } = useAuth()
   const me = session.user.id
@@ -16,7 +14,7 @@ export default function SmsSettings({ showSubscription = true }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false) // true when the stored settings are what's shown
+  const [saved, setSaved] = useState(false)
   const [editing, setEditing] = useState(false)
 
   useEffect(() => {

@@ -8,7 +8,6 @@ const fmtTime = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', mon
 const isPaid = (b) => b.paid_until && new Date(b.paid_until) > new Date() && b.status !== 'cancelled' && b.status !== 'expired'
 const SLOTS = [[1, 'Week 1'], [2, 'Week 2'], [3, 'Week 3'], [4, 'Monthly summary']]
 
-// Admin: who has paid, marking manual payments, and the SMS switch + log.
 export default function Billing() {
   const [buyers, setBuyers] = useState(null)
   const [settings, setSettings] = useState(null)

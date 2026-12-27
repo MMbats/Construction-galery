@@ -1,10 +1,4 @@
--- 0014_team_and_approval.sql
--- Run after 0011, 0012 and 0013. Safe to re-run.
---
--- 1. Team: staff and developers are assigned to projects (project_members) and only see those projects.
---    Admins invite people by email; the role is applied when that person signs up AND confirms their email.
--- 2. Approval: site team can only ASK for an update to go on the public website; an admin approves it.
--- 3. Tightening: site team may only change a house's stage/progress; only clients can claim a house.
+-- team per project, email invites, website approval
 
 -- ---------- 1. Project members ----------
 create table if not exists public.project_members (
@@ -21,7 +15,7 @@ drop policy if exists "members: admin all" on public.project_members;
 create policy "members: admin all" on public.project_members for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- Existing site team keep seeing everything they saw before: put them on every current project.
+-- keep existing site team on all current projects
 insert into public.project_members (user_id, project_id)
 select p.id, pr.id from public.profiles p cross join public.projects pr
 where p.role = 'site_team'
@@ -33,7 +27,7 @@ returns boolean
 language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.project_members where user_id = auth.uid() and project_id = p) $$;
 
--- Can I SEE this house? admin: all; client: own; site team / developer: houses in their projects.
+-- admin: all, client: own, staff/developer: their projects
 create or replace function public.sees_house(h uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -44,7 +38,7 @@ as $$
   )
 $$;
 
--- Can I WORK on this house (report, upload, handle issues, message the client)? admin, or site team on its project.
+-- admin, or site team on the house's project
 create or replace function public.works_on_house(h uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -101,7 +95,7 @@ drop policy if exists "handover: read" on public.handover_items;
 create policy "handover: read" on public.handover_items for select to authenticated
   using (public.sees_house(house_id));
 
--- Messages are between the buyer and the company: developers do not read them.
+-- developers don't see buyer messages
 drop policy if exists "messages: read" on public.messages;
 create policy "messages: read" on public.messages for select to authenticated
   using (public.works_on_house(house_id) or public.owns_house(house_id));
@@ -132,7 +126,7 @@ end;
 $$;
 
 -- ---------- 3. Tightening ----------
--- Site team may only move a house's stage and progress; every other field is admin-only.
+-- site team can only change stage/progress
 create or replace function public.guard_house_update()
 returns trigger
 language plpgsql security definer set search_path = ''
@@ -150,7 +144,7 @@ drop trigger if exists houses_guard_update on public.houses;
 create trigger houses_guard_update before update on public.houses
   for each row execute function public.guard_house_update();
 
--- Only buyer accounts can claim a house with a code (stops staff turning themselves into a buyer).
+-- only buyers can claim a house
 create or replace function public.claim_house(code text)
 returns uuid
 language plpgsql security definer set search_path = ''
@@ -181,7 +175,6 @@ drop policy if exists "invites: admin all" on public.invites;
 create policy "invites: admin all" on public.invites for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- Give a user the role and projects from their invite, then remove the invite.
 create or replace function public.apply_invite(uid uuid, addr text)
 returns void
 language plpgsql security definer set search_path = ''
@@ -198,8 +191,7 @@ end;
 $$;
 revoke all on function public.apply_invite(uuid, text) from public, anon, authenticated;
 
--- Sign-up: create the profile; apply an invite only once the email is CONFIRMED,
--- so nobody can grab a staff role by signing up with someone else's address.
+-- invite is applied only after the email is confirmed
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql security definer set search_path = ''
@@ -230,8 +222,7 @@ create trigger on_auth_user_confirmed
   after update of email_confirmed_at on auth.users
   for each row execute function public.handle_user_confirmed();
 
--- Admin: add or change a team member. Existing account -> updated now; otherwise -> invite waits for sign-up.
--- role 'client' removes someone from the team (they keep only any houses they own as a buyer).
+-- role 'client' = remove from team
 create or replace function public.team_set(p_email text, p_role public.app_role, p_projects uuid[], p_name text default null)
 returns text
 language plpgsql security definer set search_path = ''
@@ -265,7 +256,6 @@ $$;
 revoke all on function public.team_set(text, public.app_role, uuid[], text) from public, anon;
 grant execute on function public.team_set(text, public.app_role, uuid[], text) to authenticated;
 
--- Admin: everyone on the team (with email) plus pending invites.
 create or replace function public.team_list()
 returns jsonb
 language plpgsql stable security definer set search_path = ''
@@ -296,7 +286,6 @@ alter table public.daily_reports
   add column if not exists reviewed_by uuid references public.profiles (id),
   add column if not exists reviewed_at timestamptz;
 
--- Admin approves (goes live on the website feed) or declines a requested update.
 create or replace function public.review_report(report uuid, approve boolean)
 returns void
 language plpgsql security definer set search_path = ''
