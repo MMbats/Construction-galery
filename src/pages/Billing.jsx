@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Layout from '../components/Layout'
 import SmsSettings from '../components/SmsSettings'
+import BuyerInvites from '../components/BuyerInvites'
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const fmtTime = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -105,6 +106,8 @@ export default function Billing() {
       </section>
 
       <SmsSettings showSubscription={false} />
+
+      <BuyerInvites onChanged={load} />
 
       <h2>Buyers</h2>
       {buyers === null && !error && <p className="muted">Loading…</p>}

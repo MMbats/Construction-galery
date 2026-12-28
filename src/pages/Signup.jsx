@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import Brand from '../components/Brand'
 import { useAuth } from '../auth/AuthProvider'
 import { homeFor } from '../auth/roles'
 
 export default function Signup() {
   const { session, role, signUp, signOut } = useAuth()
+  const [params] = useSearchParams()
+  const code = params.get('code')?.trim().slice(0, 12) ?? ''
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,6 +18,8 @@ export default function Signup() {
 
   // Just created an account: go straight to the dashboard.
   if (created && session && role) return <Navigate to={homeFor(role)} replace />
+
+  if (session && role === 'client' && code) return <Navigate to={`/dashboard?code=${encodeURIComponent(code)}`} replace />
 
   // Already signed in (e.g. the admin testing): explain instead of silently bouncing away.
   if (session && role)
@@ -37,7 +41,7 @@ export default function Signup() {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const { data, error } = await signUp(email, password, fullName.trim())
+    const { data, error } = await signUp(email, password, fullName.trim(), code)
     if (error) setError(error.message)
     else if (data.session) setCreated(true)
     else setNotice('Check your email to confirm your account, then sign in.')
@@ -50,8 +54,9 @@ export default function Signup() {
         <Brand />
       <h1>Create your account</h1>
       <p className="muted">
-        Buyers: view the progress of your house (you will need the house code you were given).
-        Team members: sign up with the exact email you were invited with, then confirm it from your inbox.
+        {code
+          ? `Confirm your email from your inbox, then sign in to add your house with code ${code}.`
+          : 'Use the exact email Nextage invited, then confirm it from your inbox. Have a house code instead? You can enter it after signing in.'}
       </p>
       <form onSubmit={onSubmit} className="stack">
         <label>

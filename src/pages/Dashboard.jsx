@@ -16,8 +16,8 @@ import SmsSettings from '../components/SmsSettings'
 
 const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
-function ClaimForm({ onClaimed }) {
-  const [code, setCode] = useState('')
+function ClaimForm({ onClaimed, initialCode = '' }) {
+  const [code, setCode] = useState(initialCode)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -25,8 +25,9 @@ function ClaimForm({ onClaimed }) {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const { error } = await supabase.rpc('claim_house', { code })
+    const { data, error } = await supabase.rpc('claim_house', { code })
     if (error) setError(error.message)
+    else if (!data) setError('That code was not recognised. Check it and try again.')
     else {
       setCode('')
       onClaimed()
@@ -150,14 +151,15 @@ function HouseView({ house }) {
 }
 
 export default function Dashboard() {
-  const { role } = useAuth()
+  const { role, session } = useAuth()
   const [houses, setHouses] = useState(null)
   const [houseId, setHouseId] = useState('')
   const [adding, setAdding] = useState(false)
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const wanted = params.get('house')
+  const linkCode = params.get('code') ?? ''
 
   useEffect(() => {
     supabase
@@ -187,7 +189,7 @@ export default function Dashboard() {
       {houses?.length === 0 && (
         <>
           <p>Enter the house code you were given to see your house.</p>
-          <ClaimForm onClaimed={() => setVersion((v) => v + 1)} />
+          <ClaimForm initialCode={linkCode || session.user.user_metadata?.house_code || ''} onClaimed={() => { setParams({}, { replace: true }); setVersion((v) => v + 1) }} />
           {role === 'client' && (
             <p className="muted">
               Company staff? You don't need a code. Ask the admin to add this exact email on the Team page,
@@ -217,8 +219,8 @@ export default function Dashboard() {
           {role === 'client' && <SmsSettings />}
           {role === 'client' && (
             <div className="addhouse">
-              {adding ? (
-                <ClaimForm onClaimed={() => { setAdding(false); setVersion((v) => v + 1) }} />
+              {adding || linkCode ? (
+                <ClaimForm initialCode={linkCode} onClaimed={() => { setAdding(false); setParams({}, { replace: true }); setVersion((v) => v + 1) }} />
               ) : (
                 <button className="secondary" onClick={() => setAdding(true)}>+ Add another house</button>
               )}

@@ -64,9 +64,11 @@ export function OverviewView({ houses, role, copied, onCopy, projects, projectId
             {role === 'admin' && (
               <p className="clientline">
                 <span>{h.clients.length ? h.clients.join(', ') : 'No client linked yet'}</span>
-                <button className="codechip" onClick={() => onCopy(h.claim_code)} title="Copy client code">
-                  {copied === h.claim_code ? 'Copied ✓' : h.claim_code}
-                </button>
+                {h.clients.length === 0 && (
+                  <button className="codechip" onClick={() => onCopy(h.claim_code)} title="Copy sign-up link with this house code">
+                    {copied === h.claim_code ? 'Link copied ✓' : h.claim_code}
+                  </button>
+                )}
               </p>
             )}
             <div className="row">
@@ -129,7 +131,7 @@ export default function Admin() {
   }, [me, version])
 
   async function copy(code) {
-    await navigator.clipboard?.writeText(code)
+    await navigator.clipboard?.writeText(`${window.location.origin}/signup?code=${code}`)
     setCopied(code)
     setTimeout(() => setCopied(''), 1500)
   }
