@@ -49,9 +49,10 @@ export default function Billing() {
     await load()
   }
 
-  const markPaid = (b) => {
-    if (!confirm(`Mark ${b.email} as paid for 1 month? Only do this after the money has arrived.`)) return
-    run('pay' + b.id, () => supabase.rpc('admin_mark_paid', { p_user: b.id, p_months: 1 }), (end) => `${b.email} is paid until ${fmt(end)}.`)
+  const markPaid = (b, months) => {
+    const what = months === 12 ? '1 year ($240)' : '1 month ($25)'
+    if (!confirm(`Mark ${b.email} as paid for ${what}? Only do this after the money has arrived.`)) return
+    run('pay' + b.id, () => supabase.rpc('admin_mark_paid', { p_user: b.id, p_months: months }), (end) => `${b.email} is paid until ${fmt(end)}.`)
   }
   const toggleSms = () =>
     run('switch', () => supabase.from('app_settings').update({ sms_enabled: !settings.sms_enabled }).eq('id', 1),
@@ -125,7 +126,8 @@ export default function Billing() {
             SMS: {b.phone ? (b.sms_opt_in ? `on (${b.phone})` : `off (${b.phone})`) : 'no phone number'}
           </p>
           <div className="row">
-            <button className="secondary small" disabled={busy === 'pay' + b.id} onClick={() => markPaid(b)}>Mark paid +1 month</button>
+            <button className="secondary small" disabled={busy === 'pay' + b.id} onClick={() => markPaid(b, 1)}>Paid 1 month</button>
+            <button className="secondary small" disabled={busy === 'pay' + b.id} onClick={() => markPaid(b, 12)}>Paid 1 year</button>
           </div>
         </article>
       ))}

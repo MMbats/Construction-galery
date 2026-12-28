@@ -10,7 +10,7 @@ export default function SmsSettings({ showSubscription = true }) {
   const [phone, setPhone] = useState('')
   const [optIn, setOptIn] = useState(false)
   const [sub, setSub] = useState(undefined) // undefined = loading, null = none
-  const [plan, setPlan] = useState(null)
+  const [plans, setPlans] = useState([])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
@@ -28,8 +28,7 @@ export default function SmsSettings({ showSubscription = true }) {
     supabase.from('subscriptions').select('status, current_period_end').eq('user_id', me)
       .order('current_period_end', { ascending: false }).limit(1).maybeSingle()
       .then(({ data }) => setSub(data ?? null))
-    supabase.from('plans').select('name, price_cents, currency').eq('code', 'monthly').maybeSingle()
-      .then(({ data }) => setPlan(data))
+    supabase.from('plans').select('code, price_cents, currency').then(({ data }) => setPlans(data ?? []))
   }, [me, showSubscription])
 
   async function save(e) {
@@ -46,7 +45,9 @@ export default function SmsSettings({ showSubscription = true }) {
   }
 
   const active = sub && ['active', 'past_due'].includes(sub.status) && new Date(sub.current_period_end) > new Date()
-  const price = plan && `${plan.currency === 'USD' ? '$' : 'KES '}${(plan.price_cents / 100).toLocaleString()}`
+  const money = (p, months = 1) => `${p.currency === 'USD' ? '$' : 'KES '}${(p.price_cents / 100 / months).toLocaleString()}`
+  const monthly = plans.find((p) => p.code === 'monthly')
+  const annual = plans.find((p) => p.code === 'annual')
 
   return (
     <section className="card stack">
@@ -56,7 +57,7 @@ export default function SmsSettings({ showSubscription = true }) {
           <p className="ok">Subscription active until {fmt(sub.current_period_end)}.</p>
         ) : (
           <p className="muted">
-            SMS updates come with the progress subscription{price && ` (${price} a month)`}.
+            SMS updates come with the progress subscription{monthly && `: ${money(monthly)} a month`}{annual && `, or ${money(annual, 12)} a month paid yearly (${money(annual)})`}.
             Card payment is coming soon; until then, Nextage can activate it for you after payment.
           </p>
         )
