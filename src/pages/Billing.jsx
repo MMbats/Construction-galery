@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { isPaidUntil } from '../lib/subscription'
 import Layout from '../components/Layout'
 import SmsSettings from '../components/SmsSettings'
 import BuyerInvites from '../components/BuyerInvites'
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const fmtTime = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-const isPaid = (b) => b.paid_until && new Date(b.paid_until) > new Date() && b.status !== 'cancelled' && b.status !== 'expired'
+const isPaid = (b) => isPaidUntil(b.status, b.paid_until)
 const SLOTS = [[1, 'Week 1'], [2, 'Week 2'], [3, 'Week 3'], [4, 'Monthly summary']]
 
 export default function Billing() {

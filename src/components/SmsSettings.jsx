@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
+import { isPaidUntil } from '../lib/subscription'
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -14,7 +15,7 @@ export default function SmsSettings({ showSubscription = true }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [smsOn, setSmsOn] = useState(false) // what the database has, not what is typed in the form
   const [editing, setEditing] = useState(false)
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export default function SmsSettings({ showSubscription = true }) {
       if (!data) return
       setPhone(data.phone ?? '')
       setOptIn(data.sms_opt_in)
-      setSaved(true)
+      setSmsOn(data.sms_opt_in && !!data.phone)
     })
     if (!showSubscription) return
     supabase.from('subscriptions').select('status, current_period_end').eq('user_id', me)
@@ -39,12 +40,12 @@ export default function SmsSettings({ showSubscription = true }) {
     const { error } = await supabase.rpc('set_my_sms', { p_phone: phone, p_opt_in: optIn })
     setBusy(false)
     if (error) return setError(error.message)
-    setSaved(true)
+    setSmsOn(optIn && !!phone.trim())
     setEditing(false)
-    setMsg(optIn && phone ? 'Saved. You will get SMS updates.' : 'Saved. You will not get SMS updates.')
+    setMsg(optIn && phone.trim() ? 'Saved. You will get SMS updates.' : 'Saved. You will not get SMS updates.')
   }
 
-  const active = sub && ['active', 'past_due'].includes(sub.status) && new Date(sub.current_period_end) > new Date()
+  const active = sub && isPaidUntil(sub.status, sub.current_period_end)
   const money = (p, months = 1) => `${p.currency === 'USD' ? '$' : 'KES '}${(p.price_cents / 100 / months).toLocaleString()}`
   const monthly = plans.find((p) => p.code === 'monthly')
   const annual = plans.find((p) => p.code === 'annual')
@@ -62,7 +63,7 @@ export default function SmsSettings({ showSubscription = true }) {
           </p>
         )
       )}
-      {saved && optIn && phone && !editing ? (
+      {smsOn && !editing ? (
         <div className="bar">
           <span className="ok">SMS updates on · {phone}</span>
           <button className="secondary small" onClick={() => setEditing(true)}>Change</button>
