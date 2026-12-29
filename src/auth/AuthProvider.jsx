@@ -6,6 +6,7 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined) // undefined = still loading
   const [profile, setProfile] = useState(null)
+  const [failed, setFailed] = useState(false) // the profile could not be loaded, e.g. no internet
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -22,8 +23,10 @@ export function AuthProvider({ children }) {
       .select('id, full_name, role')
       .eq('id', userId)
       .single()
-      .then(({ data }) => {
-        if (!cancelled) setProfile(data)
+      .then(({ data, error }) => {
+        if (cancelled) return
+        setProfile(data)
+        setFailed(!!error)
       })
     return () => {
       cancelled = true
@@ -48,6 +51,13 @@ export function AuthProvider({ children }) {
       }),
     signOut: () => supabase.auth.signOut(),
   }
+  if (failed && session && !currentProfile)
+    return (
+      <div className="center">
+        <p>We could not load your account. Check your internet connection.</p>
+        <button onClick={() => window.location.reload()}>Try again</button>
+      </div>
+    )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
