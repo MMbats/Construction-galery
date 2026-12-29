@@ -21,7 +21,7 @@ export default function HouseHero({ house, lastUpdate, updates }) {
       <div className="bar">
         <h2>{house.name}</h2>
         <span className="row">
-          {house.house_type === 'villa' && (
+          {has3d(house.house_type) && house.house_type === 'villa' && (
             <button className="secondary small" onClick={() => setExplore((v) => !v)}>
               {explore ? 'Close tour' : 'Explore the villa'}
             </button>
