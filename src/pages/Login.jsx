@@ -39,6 +39,7 @@ export default function Login() {
         {error && <p className="error">{error}</p>}
         <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
+      <p className="muted"><Link to="/forgot-password">Forgot your password?</Link></p>
       <p className="muted">House owner? <Link to="/signup">Create an account</Link></p>
       </div>
     </main>

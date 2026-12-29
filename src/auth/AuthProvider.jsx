@@ -6,11 +6,15 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined) // undefined = still loading
   const [profile, setProfile] = useState(null)
+  const [recovering, setRecovering] = useState(false) // came from a password reset email
   const [failed, setFailed] = useState(false) // the profile could not be loaded, e.g. no internet
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      setSession(s)
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -36,6 +40,7 @@ export function AuthProvider({ children }) {
   const currentProfile = profile?.id === userId ? profile : null // ignore a stale user's profile
   const value = {
     session,
+    recovering,
     profile: currentProfile,
     role: currentProfile?.role ?? null,
     // loading until we know the session, and (if signed in) the profile
@@ -49,6 +54,12 @@ export function AuthProvider({ children }) {
         password,
         options: { data: { full_name: fullName, ...(houseCode && { house_code: houseCode }) }, emailRedirectTo: window.location.origin },
       }),
+    sendReset: (email) => supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }),
+    setNewPassword: async (password) => {
+      const res = await supabase.auth.updateUser({ password })
+      if (!res.error) setRecovering(false)
+      return res
+    },
     signOut: () => supabase.auth.signOut(),
   }
   if (failed && session && !currentProfile)

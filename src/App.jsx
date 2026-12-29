@@ -5,6 +5,8 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import { homeFor } from './auth/roles'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Admin from './pages/Admin'
 import Report from './pages/Report'
 import Dashboard from './pages/Dashboard'
@@ -22,12 +24,16 @@ function Home() {
 }
 
 export default function App() {
+  const { recovering } = useAuth()
+  if (recovering) return <ResetPassword />
   return (
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       {DevHouse && <Route path="/dev/house" element={<Suspense fallback={null}><DevHouse /></Suspense>} />}
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/feed" element={<Feed />} />
       <Route path="/admin" element={<ProtectedRoute roles={['admin', 'site_team', 'developer']}><Admin /></ProtectedRoute>} />
       <Route path="/team" element={<ProtectedRoute roles={['admin']}><Team /></ProtectedRoute>} />
