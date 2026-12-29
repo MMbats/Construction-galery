@@ -97,26 +97,29 @@ export default function Admin() {
     let cancelled = false
     async function load() {
       const res = await Promise.all([
-        supabase.from('houses').select('id, project_id, unit_number, name, house_type, current_stage, stage_progress, progress_percent, claim_code').order('unit_number'),
-        supabase.from('daily_reports').select('house_id, report_date').order('report_date', { ascending: false }).limit(300),
+        supabase.from('houses').select('id, project_id, unit_number, name, house_type, current_stage, stage_progress, progress_percent, daily_reports(report_date)').order('unit_number')
+          .order('report_date', { referencedTable: 'daily_reports', ascending: false }).limit(1, { referencedTable: 'daily_reports' }),
         supabase.from('snags').select('house_id, status').neq('status', 'verified'),
-        supabase.from('messages').select('house_id, created_at').neq('author', me).limit(500),
+        supabase.from('messages').select('house_id, created_at').neq('author', me).order('created_at', { ascending: false }).limit(1000),
         supabase.from('message_reads').select('house_id, last_read_at').eq('user_id', me),
         supabase.from('client_houses').select('house_id, user_id'),
         supabase.from('profiles').select('id, full_name'),
         supabase.from('projects').select('id, name').order('created_at'),
+        role === 'admin' ? supabase.rpc('house_codes') : { data: [] },
       ])
       if (cancelled) return
       const bad = res.find((r) => r.error)
       if (bad) return setError(bad.error.message)
-      const [h, r, s, m, rd, l, p, pr] = res.map((x) => x.data)
+      const [h, s, m, rd, l, p, pr, codes] = res.map((x) => x.data)
       setProjects(pr)
       const lastRead = Object.fromEntries(rd.map((x) => [x.house_id, x.last_read_at]))
+      const codeOf = Object.fromEntries(codes.map((x) => [x.house_id, x.code]))
       const names = Object.fromEntries(p.map((x) => [x.id, displayName(x)]))
       setHouses(
         h.map((x) => ({
           ...x,
-          lastUpdate: r.find((y) => y.house_id === x.id)?.report_date,
+          claim_code: codeOf[x.id],
+          lastUpdate: x.daily_reports[0]?.report_date,
           needsWork: s.filter((y) => y.house_id === x.id && y.status !== 'fixed').length,
           awaitingClient: s.filter((y) => y.house_id === x.id && y.status === 'fixed').length,
           unread: m.filter((y) => y.house_id === x.id && (!lastRead[x.id] || y.created_at > lastRead[x.id])).length,
@@ -128,7 +131,7 @@ export default function Admin() {
     return () => {
       cancelled = true
     }
-  }, [me, version])
+  }, [me, role, version])
 
   async function copy(code) {
     await navigator.clipboard?.writeText(`${window.location.origin}/signup?code=${code}`)

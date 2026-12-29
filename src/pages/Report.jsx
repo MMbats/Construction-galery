@@ -42,7 +42,7 @@ export default function Report() {
   useEffect(() => {
     supabase
       .from('houses')
-      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, claim_code, projects(name)')
+      .select('id, unit_number, name, current_stage, stage_progress, progress_percent, projects(name)')
       .order('unit_number')
       .then(({ data, error }) => {
         if (error) setError(error.message)
@@ -232,9 +232,6 @@ export default function Report() {
                 <span>Whole house will show</span>
                 <strong>{overallPercent(stage, stageProgress)}%</strong>
               </div>
-              {role === 'admin' && (
-                <p className="muted small-text">Client code for this house: <strong>{house.claim_code}</strong></p>
-              )}
             </>
           )}
         </section>
