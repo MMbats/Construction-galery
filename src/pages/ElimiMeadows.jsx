@@ -8,10 +8,45 @@ import { elimiMeadows } from '../lib/layouts/elimiMeadows'
 const { plots, special } = elimiMeadows
 const numbers = plots.map((p) => p.n).filter((n) => !special[n]).sort((a, b) => a - b)
 
+const ROOMS = [
+  ['lounge', 'Lounge with fireplace'],
+  ['kitchen', 'Open kitchen and dining'],
+  ['corner', 'Front entrance'],
+  ['air', 'The plot from above'],
+]
+
 const ON_SITE = [
-  ['site-dec-16', 'Roof frame going on, 16 December 2026'],
+  ['site-roof', 'Roof frame going on, 16 December 2026'],
+  ['site-dec-16', 'Walls up, roof started, 16 December 2026'],
+  ['site-row', 'Houses going up side by side, 16 December 2026'],
+  ['site-walls', 'Upper floor and roof, 16 December 2026'],
   ['site-dec-02', 'Foundations and walls, 2 December 2026'],
 ]
+
+// From the daily site reports, newest first.
+const REPORTS = [
+  ['30 December 2026', [
+    ['Masonry walls', '2, 7'], ['Steel fixing', '5, 10'], ['Formwork', '5, 10'],
+    ['Roofing', '3'], ['Plaster', '3, 4'], ['Plumbing', '6, 10'],
+  ]],
+  ['29 December 2026', [
+    ['Masonry walls', '6'], ['Steel fixing', '5, 10'], ['Formwork', '5, 7'], ['Roofing', '2, 6'],
+    ['Plaster', '2, 3, 4'], ['Beam casting', '7'], ['Windows', '3, 6'], ['Plumbing', '6, 9'],
+  ]],
+]
+
+function Photos({ items }) {
+  return (
+    <div className="pj-rooms">
+      {items.map(([n, label]) => (
+        <figure key={n}>
+          <img src={`/elimi/${n}.webp`} alt={label} loading="lazy" />
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}
 
 export default function ElimiMeadows() {
   const [plot, setPlot] = useState(null)
@@ -46,19 +81,29 @@ export default function ElimiMeadows() {
           <div><dt>Community</dt><dd>Gated</dd></div>
         </dl>
 
+        <section className="pj-section">
+          <h2>Look inside</h2>
+          <Photos items={ROOMS} />
+        </section>
+
         <PlotPicker plot={plot} onPlot={setPlot} />
         <BookVisit plot={special[plot] ? null : plot} onPlot={setPlot} plots={numbers} />
 
         <section className="pj-section">
           <h2>On site now</h2>
-          <div className="pj-rooms">
-            {ON_SITE.map(([n, label]) => (
-              <figure key={n}>
-                <img src={`/elimi/${n}.webp`} alt={label} loading="lazy" />
-                <figcaption>{label}</figcaption>
-              </figure>
+          <div className="pj-reports">
+            {REPORTS.map(([date, work]) => (
+              <div key={date}>
+                <h3>{date}</h3>
+                <dl>
+                  {work.map(([job, houses]) => (
+                    <div key={job}><dt>{job}</dt><dd>House {houses}</dd></div>
+                  ))}
+                </dl>
+              </div>
             ))}
           </div>
+          <Photos items={ON_SITE} />
         </section>
 
         <section className="pj-owner">

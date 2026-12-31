@@ -298,3 +298,8 @@ fieldset.checks legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3
 .pj-card h2 { margin: 0.7rem 0 0.3rem; }
 .pj-card p { margin: 0 0 0.4rem; }
 .pj-card .btnlink { display: inline-block; margin-top: 0.8rem; }
+.pj-reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem 2.5rem; margin: 1rem 0 1.8rem; }
+.pj-reports h3 { margin: 0 0 0.3rem; }
+.pj-reports dl { margin: 0; }
+.pj-reports dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.pj-reports dd { margin: 0; color: var(--muted); }
