@@ -303,3 +303,4 @@ fieldset.checks legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3
 .pj-reports dl { margin: 0; }
 .pj-reports dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
 .pj-reports dd { margin: 0; color: var(--muted); }
+.pj-earlier { margin-top: 2.2rem; }

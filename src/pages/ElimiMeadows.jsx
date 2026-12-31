@@ -15,7 +15,16 @@ const ROOMS = [
   ['air', 'The plot from above'],
 ]
 
-const ON_SITE = [
+const LATEST = [
+  ['site-late-dec-front', 'Roof frame and chimney up'],
+  ['site-late-dec-chimney', 'Working on the chimney'],
+  ['site-late-dec-side', 'Upper floor and roof'],
+  ['site-late-dec-row', 'The road through the houses'],
+  ['site-late-dec-walls', 'Upper walls going up'],
+  ['site-late-dec-blocks', 'Blocks and ballast ready for the next houses'],
+]
+
+const EARLIER = [
   ['site-roof', 'Roof frame going on, 16 December 2026'],
   ['site-dec-16', 'Walls up, roof started, 16 December 2026'],
   ['site-row', 'Houses going up side by side, 16 December 2026'],
@@ -103,7 +112,10 @@ export default function ElimiMeadows() {
               </div>
             ))}
           </div>
-          <Photos items={ON_SITE} />
+          <h3>End of December 2026</h3>
+          <Photos items={LATEST} />
+          <h3 className="pj-earlier">Earlier in December</h3>
+          <Photos items={EARLIER} />
         </section>
 
         <section className="pj-owner">
