@@ -41,6 +41,7 @@ export default function Login() {
       </form>
       <p className="muted"><Link to="/forgot-password">Forgot your password?</Link></p>
       <p className="muted">House owner? <Link to="/signup">Create an account</Link></p>
+      <p className="muted"><Link to="/projects">See our projects</Link></p>
       </div>
     </main>
   )

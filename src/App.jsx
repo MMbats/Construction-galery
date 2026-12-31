@@ -14,6 +14,9 @@ import Feed from './pages/Feed'
 import Team from './pages/Team'
 import Approvals from './pages/Approvals'
 import Billing from './pages/Billing'
+import Visits from './pages/Visits'
+import Projects from './pages/Projects'
+import ElimiMeadows from './pages/ElimiMeadows'
 
 const DevHouse = import.meta.env.DEV ? lazy(() => import('./pages/DevHouse')) : null
 
@@ -34,8 +37,11 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/projects" element={<Projects />} />
+      <Route path="/projects/elimi-meadows" element={<ElimiMeadows />} />
       <Route path="/feed" element={<Feed />} />
       <Route path="/admin" element={<ProtectedRoute roles={['admin', 'site_team', 'developer']}><Admin /></ProtectedRoute>} />
+      <Route path="/visits" element={<ProtectedRoute roles={['admin']}><Visits /></ProtectedRoute>} />
       <Route path="/team" element={<ProtectedRoute roles={['admin']}><Team /></ProtectedRoute>} />
       <Route path="/approvals" element={<ProtectedRoute roles={['admin']}><Approvals /></ProtectedRoute>} />
       <Route path="/billing" element={<ProtectedRoute roles={['admin']}><Billing /></ProtectedRoute>} />

@@ -19,6 +19,7 @@ export default function Layout({ children, wide = false }) {
               {canWork(role) && <NavLink to="/report">New report</NavLink>}
               <NavLink to="/dashboard">Houses</NavLink>
               {role === 'admin' && <NavLink to="/approvals">Approvals</NavLink>}
+              {role === 'admin' && <NavLink to="/visits">Visits</NavLink>}
               {role === 'admin' && <NavLink to="/team">Team</NavLink>}
               {role === 'admin' && <NavLink to="/billing">Billing</NavLink>}
             </nav>
