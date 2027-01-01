@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { paystack } from '../lib/paystack'
-import { isPaidUntil } from '../lib/subscription'
+import { canPayAgain, isPaidUntil, payAgainFrom } from '../lib/subscription'
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const money = (p) => (p.currency === 'USD' ? '$' : p.currency + ' ') + p.price_cents / 100
@@ -74,7 +74,7 @@ export default function Subscription({ onChange }) {
 
   const paid = !!sub && isPaidUntil(sub.status, sub.current_period_end)
   const renews = paid && sub.status === 'active' && !!sub.paystack_subscription_code
-  const canPay = plans.length > 0 && (!paid || sub.status !== 'active')
+  const canPay = plans.length > 0 && (!paid || sub.status === 'past_due' || (sub.status === 'cancelled' && canPayAgain(sub.current_period_end)))
   if (sub === undefined && !error && !reference) return null
   if (!paid && !canPay && !error && !notice && !reference) return null
 
@@ -85,6 +85,7 @@ export default function Subscription({ onChange }) {
       {notice && <p className="ok">{notice}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {paid && <p>{renews ? 'Renews on' : 'Paid until'} <strong>{fmt(sub.current_period_end)}</strong>.</p>}
+      {paid && sub.status === 'cancelled' && !canPay && <p className="muted">Cancelled. Your card will not be charged. You can subscribe again from {fmt(payAgainFrom(sub.current_period_end))}.</p>}
       {sub?.status === 'past_due' && <p className="error">Your last card payment did not go through. Subscribe again to keep your updates.</p>}
       {!reference && canPay && (
         <>
