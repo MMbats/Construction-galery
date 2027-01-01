@@ -13,6 +13,7 @@ import SnagsTab from '../components/SnagsTab'
 import MessagesTab from '../components/MessagesTab'
 import { groupByProject } from '../lib/projects'
 import SmsSettings from '../components/SmsSettings'
+import Subscription from '../components/Subscription'
 
 const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
@@ -155,6 +156,8 @@ export default function Dashboard() {
   const [houses, setHouses] = useState(null)
   const [houseId, setHouseId] = useState('')
   const [adding, setAdding] = useState(false)
+  const [paidCount, setPaidCount] = useState(0) // reloads the SMS box after a payment
+  const onPaid = useCallback(() => setPaidCount((n) => n + 1), [])
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [params, setParams] = useSearchParams()
@@ -216,7 +219,8 @@ export default function Dashboard() {
             </label>
           )}
           {house && <HouseView key={house.id} house={house} />}
-          {role === 'client' && <SmsSettings />}
+          {role === 'client' && <Subscription onChange={onPaid} />}
+          {role === 'client' && <SmsSettings key={paidCount} />}
           {role === 'client' && (
             <div className="addhouse">
               {adding || linkCode ? (
