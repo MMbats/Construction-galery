@@ -1,12 +1,11 @@
 // Sends queued sms_outbox rows via Africa's Talking. Called by pg_cron every 10 min.
-// Secrets: AT_USERNAME ('sandbox' for testing), AT_API_KEY, AT_SENDER_ID (optional), CRON_SECRET
+// Secrets: AT_USERNAME ('sandbox' for testing), AT_API_KEY, AT_SENDER_ID (optional)
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
 const AT_USERNAME = Deno.env.get('AT_USERNAME') ?? ''
 const AT_API_KEY = Deno.env.get('AT_API_KEY') ?? ''
 const AT_SENDER_ID = Deno.env.get('AT_SENDER_ID') ?? ''
-const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
 const AT_URL =
   AT_USERNAME === 'sandbox'
     ? 'https://api.sandbox.africastalking.com/version1/messaging'
@@ -22,16 +21,18 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 Deno.serve(async (req) => {
-  if (!CRON_SECRET || req.headers.get('x-cron-secret') !== CRON_SECRET) return json({ error: 'unauthorized' }, 401)
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false },
+  })
+  // the timer's secret lives in the database vault (0024)
+  const given = req.headers.get('x-cron-secret')
+  const { data: ok } = given ? await db.rpc('check_cron_secret', { p_secret: given }) : { data: false }
+  if (ok !== true) return json({ error: 'unauthorized' }, 401)
   if (!AT_USERNAME || !AT_API_KEY) return json({ error: 'Africa\'s Talking secrets not set' }, 500)
 
   // only 8am-8pm Nairobi (UTC+3)
   const hour = (new Date().getUTCHours() + 3) % 24
   if (hour < 8 || hour >= 20) return json({ skipped: 'quiet hours' })
-
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-    auth: { persistSession: false },
-  })
 
   const { data: rows, error } = await db.rpc('claim_sms_batch', { max_rows: 50 })
   if (error) return json({ error: error.message }, 500)
