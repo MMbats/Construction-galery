@@ -97,7 +97,7 @@ export default function Subscription({ onChange }) {
               </button>
             ))}
           </div>
-          <p className="muted small-text">Paid by card through Paystack. It renews by itself. Cancel anytime, with no refund for the current period.</p>
+          <p className="muted small-text">Paid by card or Google Pay, through Paystack. It renews by itself. Cancel anytime, with no refund for the current period.</p>
         </>
       )}
       {renews && <button className="secondary small" disabled={!!busy} onClick={cancel}>{busy === 'cancel' ? 'Cancelling…' : 'Cancel subscription'}</button>}

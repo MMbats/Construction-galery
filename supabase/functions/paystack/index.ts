@@ -123,7 +123,7 @@ async function start(user: { id: string; email?: string }, plan: string, origin:
   const c = await rpc('paystack_start', { p_user: user.id, p_plan: plan })
   const t = await paystack('/transaction/initialize', {
     email: user.email, amount: c.amount, currency: c.currency, plan: c.plan, reference: c.reference,
-    channels: ['card'], callback_url: `${site}/dashboard`,
+    channels: ['card', 'google_pay'], callback_url: `${site}/dashboard`,
   })
   return { url: t.authorization_url }
 }
