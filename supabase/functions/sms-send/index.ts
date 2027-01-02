@@ -3,11 +3,14 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
-const AT_USERNAME = Deno.env.get('AT_USERNAME') ?? ''
-const AT_API_KEY = Deno.env.get('AT_API_KEY') ?? ''
-const AT_SENDER_ID = Deno.env.get('AT_SENDER_ID') ?? ''
+// trim: a space or new line pasted with a secret would break the sign-in
+const secret = (name: string) => (Deno.env.get(name) ?? '').trim()
+const AT_USERNAME = secret('AT_USERNAME')
+const AT_API_KEY = secret('AT_API_KEY')
+const AT_SENDER_ID = secret('AT_SENDER_ID')
+const SANDBOX = AT_USERNAME.toLowerCase() === 'sandbox'
 const AT_URL =
-  AT_USERNAME === 'sandbox'
+  SANDBOX
     ? 'https://api.sandbox.africastalking.com/version1/messaging'
     : 'https://api.africastalking.com/version1/messaging'
 
@@ -40,7 +43,7 @@ Deno.serve(async (req) => {
   let sent = 0
   let failed = 0
   for (const r of rows ?? []) {
-    const form = new URLSearchParams({ username: AT_USERNAME, to: r.phone, message: r.body })
+    const form = new URLSearchParams({ username: SANDBOX ? 'sandbox' : AT_USERNAME, to: r.phone, message: r.body })
     if (AT_SENDER_ID) form.set('from', AT_SENDER_ID)
     let code = 0
     let reason = ''
@@ -54,7 +57,7 @@ Deno.serve(async (req) => {
       const out = await res.json().catch(() => null)
       rec = out?.SMSMessageData?.Recipients?.[0]
       code = rec?.statusCode ?? res.status
-      reason = rec?.status ?? out?.SMSMessageData?.Message ?? `HTTP ${res.status}`
+      reason = rec?.status ?? out?.SMSMessageData?.Message ?? (res.status === 401 ? `Africa's Talking refused the ${SANDBOX ? 'sandbox' : 'live'} username or key` : `HTTP ${res.status}`)
     } catch (e) {
       reason = String(e)
     }
